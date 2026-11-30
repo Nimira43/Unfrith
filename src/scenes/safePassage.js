@@ -74,7 +74,6 @@ export function createSafePassage({
 
   const informantId = gameState.informant
   const newcomerId = gameState.newcomer
-  // Passage I tells come from tell1; Passage II from tell2
   const tellOf = (id) => (second ? MEMBERS[id].tell2 : MEMBERS[id].tell1)
   const passage1Informant =
     !second && present.includes(informantId) ? informantId : null
@@ -105,7 +104,7 @@ export function createSafePassage({
   let boardWatchTimer = 12
   let knocked = false
   let newcomer = null 
-  let dialogue = null
+  let dialogue = null 
   let banner = null
   let prompt = null
   let captureLine = ''
@@ -252,7 +251,6 @@ export function createSafePassage({
     }
   }
 
-  // Passage I: visible tells, acted out in front of the player
   function updateTells(dt) {
     if (!passage1Informant || !inBase) return
     const tell = tellOf(passage1Informant)
@@ -282,7 +280,6 @@ export function createSafePassage({
     }
   }
 
-  // Passage II: the knock at the door
   function updateNewcomer() {
     if (!second || knocked || !inBase || dialogue || board.isOpen) return
     if (time - arrivedAt < 10) return
@@ -341,7 +338,6 @@ export function createSafePassage({
     })
   }
 
-  // Passage II: one chance to name the informant
   function callTheTable() {
     const choices = members
       .filter((m) => !m.gone)
@@ -918,7 +914,7 @@ export function createSafePassage({
     ctx.font = `italic 500 24px ${fonts.main}`
     ctx.fillText(
       second
-        ? 'Level 3, the Headquarters, is not built yet.'
+        ? 'Next: the Headquarters. Get the dossier.'
         : 'Next: the Country Roads. Reach the farm before dawn.',
       VIEW_W / 2,
       420,

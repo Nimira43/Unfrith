@@ -99,12 +99,12 @@ export function generateTunnels(seed, { entry = 'west', patrols = 1 } = {}) {
   prop('bunk', 79, 32, 2, 4)
   prop('generator', 87, 32, 4, 4)
   prop('stores', 66, 36, 6, 1)
-  props.sort((a, b) => (a.type === 'rug' ? -1 : b.type === 'rug' ? 1 : 0)) 
+  props.sort((a, b) => (a.type === 'rug' ? -1 : b.type === 'rug' ? 1 : 0)) // rug drawn first
 
   const decor = {
-    chalkWall: { x: 82, y: BASE.y - 1, w: 9 }, 
-    arch: { x: BASE.x - 1, y: 19, h: 4 }, 
-    deadDrop: { tx: BASE.x - 1, ty: 30 }, 
+    chalkWall: { x: 82, y: BASE.y - 1, w: 9 },
+    arch: { x: BASE.x - 1, y: 19, h: 4 },
+    deadDrop: { tx: BASE.x - 1, ty: 30 },
     grate:
       entry === 'south'
         ? { tx: ox(entryCol), ty: H - 1, w: 3, h: 1 }
@@ -240,7 +240,6 @@ export function generateTunnels(seed, { entry = 'west', patrols = 1 } = {}) {
     exitTiles: { tx: BASE.x + BASE.w, ty: exitRows[0], h: exitRows.length },
   }
 }
-
 
 function solveCells(start, goal, links, neighbours, key) {
   const prev = new Map([[start, null]])

@@ -74,7 +74,7 @@ export function createMapRenderer(level) {
           g.fillStyle = C.pave
           g.fillRect(x, y, TILE, TILE)
           g.fillStyle = C.c900
-          g.fillRect(x, y + TILE - 1, TILE, 1) 
+          g.fillRect(x, y + TILE - 1, TILE, 1)
           g.fillRect(x + TILE - 1, y, 1, TILE)
           speckle(x, y, C.kerb, 2)
           break
@@ -86,10 +86,10 @@ export function createMapRenderer(level) {
           break
         case T.DOORWAY:
           g.fillStyle = C.pave
-          g.fillRect(x, y, TILE, TILE) 
+          g.fillRect(x, y, TILE, TILE)
           break
         default:
-          break 
+          break
       }
     }
   }
@@ -154,7 +154,7 @@ export function createMapRenderer(level) {
           g.arc(bx2 + 5, by2 + 5, 3, 0, Math.PI * 2)
           g.fill()
         } else {
-          g.fillStyle = C.c700 
+          g.fillStyle = C.c700
           g.fillRect(bx2, by2, 11, 11)
           g.fillStyle = C.c900
           g.fillRect(bx2, by2 + 5, 11, 1)
@@ -348,10 +348,10 @@ export function createMapRenderer(level) {
       }
       g.fillStyle = dark
       g.beginPath()
-      g.arc(cx, cy - r * 0.18, r * 0.3, 0, Math.PI * 2) 
+      g.arc(cx, cy - r * 0.18, r * 0.3, 0, Math.PI * 2)
       g.fill()
       g.beginPath()
-      g.ellipse(cx, cy + r * 0.62, r * 0.55, r * 0.38, 0, Math.PI, 0) 
+      g.ellipse(cx, cy + r * 0.62, r * 0.55, r * 0.38, 0, Math.PI, 0)
       g.fill()
     } else if (kind === 'eye') {
       g.fillStyle = light
@@ -442,6 +442,7 @@ export function createMapRenderer(level) {
     },
 
     drawDynamic(ctx, cam, time) {
+      // Gates
       for (const gate of map.gates) {
         const flash = gate.warning && Math.floor(time * 8) % 2 === 0
         if (!gate.closed && !gate.warning) continue

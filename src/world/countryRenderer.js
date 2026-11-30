@@ -93,7 +93,7 @@ export function createCountryRenderer(level) {
           g.fillStyle = C.c700
           g.fillRect(x, y + 7, TILE, 1)
           g.fillStyle = C.c300
-          if (!isRoadish(map.get(tx, ty - 1))) g.fillRect(x, y, TILE, 3) 
+          if (!isRoadish(map.get(tx, ty - 1))) g.fillRect(x, y, TILE, 3)
           if (!isRoadish(map.get(tx, ty + 1)))
             g.fillRect(x, y + TILE - 3, TILE, 3)
           if (!isRoadish(map.get(tx - 1, ty))) g.fillRect(x, y, 3, TILE)
@@ -111,7 +111,7 @@ export function createCountryRenderer(level) {
         case T.FORD:
           g.fillStyle = C.water
           g.fillRect(x, y, TILE, TILE)
-          g.fillStyle = C.c500 
+          g.fillStyle = C.c500
           g.beginPath()
           g.ellipse(
             x + 5 + rng.int(0, 5),
@@ -174,7 +174,7 @@ export function createCountryRenderer(level) {
             ? C.rust
             : C.roof
     g.fillStyle = C.soot
-    g.fillRect(x + 3, y + 3, w, h)
+    g.fillRect(x + 3, y + 3, w, h) // shadow
     g.fillStyle = roof
     g.fillRect(x, y, w, h)
     g.fillStyle = withAlpha('#000000', 0.25)
@@ -186,7 +186,7 @@ export function createCountryRenderer(level) {
     g.fillStyle = withAlpha('#000000', 0.18)
     for (let yy = y + 4; yy < y + h; yy += 5) g.fillRect(x, yy, w, 1)
     if (b.kind === 'farm' || b.kind === 'cottage') {
-      g.fillStyle = C.brick // chimney
+      g.fillStyle = C.brick
       g.fillRect(x + w - 14, y + 4, 7, 7)
     }
   }

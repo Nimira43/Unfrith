@@ -21,6 +21,7 @@ export function createGuard(def, kind = CAP_OFFICER) {
   const route = def.route
   const g = {
     kind,
+    route,
     x: 0,
     y: 0,
     angle: 0,
@@ -55,7 +56,6 @@ export function createGuard(def, kind = CAP_OFFICER) {
     update(dt, world) {
       const { map, player } = world
       const dist = Math.hypot(player.x - g.x, player.y - g.y)
-
       const hiddenFromMe = player.hidden && !(g.state === 'alert' && dist < 28)
       const viewMul = world.viewMul ?? 1
       const cover = world.coverAt ? world.coverAt(player.x, player.y) : 1
@@ -311,7 +311,6 @@ export function createGuard(def, kind = CAP_OFFICER) {
         const bob = Math.sin(time * 6) * 1.5
         ctx.fillText(g.state === 'alert' ? '!' : '?', x, y - 11 + bob)
       }
-      
       if (g.state !== 'alert' && g.suspicion > 0.02) {
         ctx.strokeStyle = palette.get('resistance-amber')
         ctx.lineWidth = 2

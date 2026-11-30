@@ -55,7 +55,6 @@ export function createTunnelRenderer(level) {
           g.fillRect(x, y, TILE, TILE)
         }
       } else if (inBase(tx, ty) || t === T.PROP) {
-        // boards
         g.fillStyle = C.baseFloor
         g.fillRect(x, y, TILE, TILE)
         g.fillStyle = C.c900
@@ -211,7 +210,7 @@ export function createTunnelRenderer(level) {
         g.fillStyle = C.soot
         g.fillRect(x + 1, y + h - 3, w - 2, 2)
         if (p.type === 'desk') {
-          g.fillStyle = C.c700 // typewriter
+          g.fillStyle = C.c700 
           g.fillRect(x + 6, y + 6, 14, 9)
           g.fillStyle = C.paper
           g.fillRect(x + 9, y + 3, 8, 5)
@@ -292,7 +291,7 @@ export function createTunnelRenderer(level) {
       g.fillRect(x + off + 8, y + row * 4, 1, 3)
     }
     if (rng.chance(0.15)) {
-      g.fillStyle = C.water 
+      g.fillStyle = C.water
       g.globalAlpha = 0.5
       g.fillRect(x + rng.int(2, 12), y, 2, TILE)
       g.globalAlpha = 1

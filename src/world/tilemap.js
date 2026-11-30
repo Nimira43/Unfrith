@@ -4,13 +4,17 @@ import { T, SOLID, HIDING } from './tiles.js'
 export function createTilemap(w, h) {
   const tiles = new Uint8Array(w * h)
   const gateAt = new Int16Array(w * h).fill(-1)
-  const gates = [] 
+  const gates = []
+  const doors = new Map()
 
   const map = {
     w,
     h,
     tiles,
     gates,
+    doors,
+    forPlayer: false,
+    playerCanPass: () => true,
     pxW: w * TILE,
     pxH: h * TILE,
 
@@ -59,13 +63,35 @@ export function createTilemap(w, h) {
       for (const g of gates) g.warning = g.closedIn.has(nextPhase) !== g.closed
     },
 
+    addDoor(tx, ty, clearance = 'open') {
+      const door = { tx, ty, clearance, open: false }
+      tiles[ty * w + tx] = T.DOOR
+      doors.set(ty * w + tx, door)
+      return door
+    },
+
+    doorAt: (tx, ty) =>
+      map.inBounds(tx, ty) ? doors.get(ty * w + tx) : undefined,
+
     isSolid(tx, ty) {
       if (!map.inBounds(tx, ty)) return true
       const i = ty * w + tx
       const t = tiles[i]
       if (t === T.GATE) return gates[gateAt[i]].closed
+      if (t === T.DOOR) return map.forPlayer && !map.playerCanPass(doors.get(i))
       return SOLID.has(t)
     },
+
+    isOpaque(tx, ty) {
+      if (!map.inBounds(tx, ty)) return true
+      const i = ty * w + tx
+      if (tiles[i] === T.DOOR) return !doors.get(i).open
+      if (tiles[i] === T.GATE) return gates[gateAt[i]].closed
+      return SOLID.has(tiles[i])
+    },
+
+    opaqueAtPx: (px, py) =>
+      map.isOpaque(Math.floor(px / TILE), Math.floor(py / TILE)),
 
     isHiding: (tx, ty) => HIDING.has(map.get(tx, ty)),
 
@@ -91,7 +117,7 @@ export function createTilemap(w, h) {
       const steps = Math.ceil(Math.hypot(dx, dy) / 4)
       for (let s = 1; s < steps; s++) {
         const t = s / steps
-        if (map.solidAtPx(x0 + dx * t, y0 + dy * t)) return false
+        if (map.opaqueAtPx(x0 + dx * t, y0 + dy * t)) return false
       }
       return true
     },
@@ -100,7 +126,7 @@ export function createTilemap(w, h) {
       const cx = Math.cos(angle)
       const cy = Math.sin(angle)
       for (let d = 0; d <= maxLen; d += 4) {
-        if (map.solidAtPx(x + cx * d, y + cy * d)) return Math.max(0, d - 4)
+        if (map.opaqueAtPx(x + cx * d, y + cy * d)) return Math.max(0, d - 4)
       }
       return maxLen
     },

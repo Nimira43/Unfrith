@@ -44,7 +44,6 @@ export function createMember(def, home) {
       const near = Math.hypot(player.x - m.x, player.y - m.y) < TILE * 2.5
 
       if (near || home.idle === 'still') {
-        // turn to face whoever comes close
         if (near) m.angle = Math.atan2(player.y - m.y, player.x - m.x)
         return
       }

@@ -63,7 +63,7 @@ export const modal = {
 
   close(fromChoice = false) {
     if (!modal.isOpen) return
-    if (pendingChoices && !fromChoice) return 
+    if (pendingChoices && !fromChoice) return
     root.hidden = true
     modal.isOpen = false
     input.clear()

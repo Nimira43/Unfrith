@@ -67,7 +67,7 @@ export function createLevel1({
   let warned = false
   let lastWarnSecond = -1
 
-  let mode = 'intro' 
+  let mode = 'intro'
   let modeTime = 0
   let captureLine = ''
   let time = 0
@@ -398,10 +398,8 @@ export function createLevel1({
 
       for (const c of checkpoints)
         drawChalk(ctx, c.x - view.x, c.y - view.y, c.active)
-      
       for (const r of rubble)
         if (r.stones > 0) drawRubble(ctx, r.x - view.x, r.y - view.y, r.stones)
-      
       for (const e of evidence) {
         if (!gameState.hasEvidence(e.id))
           drawDocument(ctx, e.x - view.x, e.y - view.y, time)

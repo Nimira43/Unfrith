@@ -24,7 +24,7 @@ export function createPlayer(x, y) {
     stones: 2,
     stepTimer: 0,
     stepRadius: STEP_RADIUS, 
-    still: 0, 
+    still: 0,
 
     update(dt, map) {
       let dx = 0
@@ -42,8 +42,10 @@ export function createPlayer(x, y) {
         const terrain = map.speedAt ? map.speedAt(toTile(p.x), toTile(p.y)) : 1
         const speed = (p.sneaking ? SNEAK : WALK) * terrain
         p.angle = Math.atan2(dy, dx)
+        map.forPlayer = true 
         moveAxis(map, (dx / len) * speed * dt, 0)
         moveAxis(map, 0, (dy / len) * speed * dt)
+        map.forPlayer = false
         p.still = 0
 
         if (!p.sneaking) {

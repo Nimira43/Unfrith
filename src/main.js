@@ -21,6 +21,7 @@ import { createTitleScene } from './scenes/title.js'
 import { createLevel1 } from './scenes/level1.js'
 import { createSafePassage } from './scenes/safePassage.js'
 import { createLevel2 } from './scenes/level2.js'
+import { createLevel3 } from './scenes/level3.js'
 import { createBoard } from './ui/board.js'
 import { gameState } from './systems/gameState.js'
 
@@ -42,9 +43,11 @@ async function boot() {
 
   const board = createBoard()
   const goTitle = () => scenes.switchTo(title)
+  const goLevel3 = () =>
+    scenes.switchTo(createLevel3({ taskbar, onExit: goTitle }))
   const goPassage2 = () =>
     scenes.switchTo(
-      createSafePassage({ passage: 2, taskbar, board, onExit: goTitle }),
+      createSafePassage({ passage: 2, taskbar, board, onExit: goLevel3 }),
     )
   const goLevel2 = () =>
     scenes.switchTo(createLevel2({ taskbar, onExit: goPassage2 }))
@@ -55,7 +58,7 @@ async function boot() {
   const startGame = () => {
     unlockAudio()
     input.clear()
-    gameState.newGame() 
+    gameState.newGame()
     scenes.switchTo(createLevel1({ taskbar, onExit: goPassage1 }))
   }
   const title = createTitleScene({ taskbar, onStart: startGame })
@@ -63,11 +66,18 @@ async function boot() {
   const jump = import.meta.env.DEV
     ? new URLSearchParams(location.search).get('level')
     : null
-  const jumps = { sp1: goPassage1, l2: goLevel2, sp2: goPassage2 }
+  const jumps = { sp1: goPassage1, l2: goLevel2, sp2: goPassage2, l3: goLevel3 }
   if (jumps[jump]) {
     gameState.newGame()
     const carried = ['roster', 'ledger', 'telegram']
-    if (jump === 'sp2') carried.push('checkpoint', 'ashby', 'photographs')
+    if (jump === 'sp2' || jump === 'l3')
+      carried.push('checkpoint', 'ashby', 'photographs')
+    if (jump === 'l3') {
+      gameState.newcomerAdmitted = true
+      gameState.settlePassage2()
+      gameState.outcome.newcomerHelps =
+        new URLSearchParams(location.search).get('help') === '1'
+    }
     carried.forEach((id) => gameState.addEvidence(id))
     if (jump !== 'sp1') gameState.boardUnlocked = true
     window.__game = gameState

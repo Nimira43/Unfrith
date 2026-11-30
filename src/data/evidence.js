@@ -71,10 +71,64 @@ export const EVIDENCE = {
       'A gamekeeper\u2019s envelope of night photographs. At the hunting lodge, under a lamp: HIA Director ' +
       'James Collins shaking hands with Committee member Ian Pattinson. Neither is supposed to know the other.',
   },
+  commanders: {
+    id: 'commanders',
+    number: 7,
+    name: 'The Commanders\u2019 Files',
+    level: 3,
+    weight: 'major',
+    leakTo: 'CAP',
+    bond: 'CAP-HIA',
+    text:
+      'Thick HIA files on six senior CAP commanders: home addresses, debts, affairs, transcripts of bugged ' +
+      'telephone calls. Each cover stamped: FOR USE WHEN REQUIRED.',
+  },
+  transcripts: {
+    id: 'transcripts',
+    number: 8,
+    name: 'The Interrogation Transcripts',
+    level: 3,
+    weight: 'minor',
+    leakTo: 'CAP',
+    bond: 'CAP-HIA',
+    text:
+      'Transcripts from the cells below. Loyal CAP officers, questioned for days, confessing to plots that never ' +
+      'existed. In the margin: \u201cConfession obtained. Officer to be replaced by HIA nominee.\u201d',
+  },
+  contingency: {
+    id: 'contingency',
+    number: 9,
+    name: 'Contingency Blue',
+    level: 3,
+    weight: 'minor',
+    leakTo: 'CAP',
+    bond: 'Committee-CAP',
+    text:
+      'An HIA copy of a Committee plan, marked BLUE: after \u201cthe transition\u201d, the CAP is to be disbanded, ' +
+      'its officers dispersed, and its barracks handed to the HIA.',
+  },
+  dossier: {
+    id: 'dossier',
+    number: 10,
+    name: 'The Coup Dossier',
+    level: 3,
+    weight: 'critical',
+    leakTo: 'Committee',
+    bond: 'Committee-HIA',
+    text:
+      'OPERATION DAWN CHORUS. The HIA\u2019s plan to remove the Supreme Father, seize the Committee and blame the CAP. ' +
+      'Signed: James Collins. Among the names of the new Committee: Ian Pattinson.',
+  },
 }
 
 export const LEVEL1_EVIDENCE = ['roster', 'ledger', 'telegram']
 export const LEVEL2_EVIDENCE = ['checkpoint', 'ashby', 'photographs']
+export const LEVEL3_EVIDENCE = [
+  'commanders',
+  'transcripts',
+  'contingency',
+  'dossier',
+]
 
 export const CORROBORATION = [
   ['telegram', 'dossier'],

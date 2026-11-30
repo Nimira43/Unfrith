@@ -12,7 +12,7 @@ export const gameState = {
   links: [], 
   fracture: freshFracture(),
   hiaSuspicion: 0,
-  informant: null, 
+  informant: null,
   newcomer: null, 
   boardUnlocked: false,
   newcomerAdmitted: null, 

@@ -131,6 +131,27 @@ export const sfx = {
   capture() {
     tone({ freq: 110, type: 'sawtooth', dur: 1.2, gain: 0.15, glide: 55 })
   },
+  siren() {
+    tone({ freq: 620, type: 'square', dur: 0.45, gain: 0.06, glide: 880 })
+    tone({
+      freq: 880,
+      type: 'square',
+      dur: 0.45,
+      gain: 0.06,
+      glide: 620,
+      when: 0.5,
+    })
+  },
+  click() {
+    tone({ freq: 1400, type: 'square', dur: 0.025, gain: 0.05 })
+  },
+  card() {
+    tone({ freq: 660, type: 'sine', dur: 0.08, gain: 0.08 })
+    tone({ freq: 990, type: 'sine', dur: 0.1, gain: 0.08, when: 0.08 })
+  },
+  denied() {
+    tone({ freq: 180, type: 'square', dur: 0.15, gain: 0.06 })
+  },
   checkpoint() {
     tone({ freq: 392, dur: 0.25, gain: 0.08 })
     tone({ freq: 587, dur: 0.4, gain: 0.08, when: 0.12 })

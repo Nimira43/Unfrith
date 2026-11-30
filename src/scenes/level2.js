@@ -23,7 +23,7 @@ import { fractureSVG, fractureSummary } from '../ui/fractureView.js'
 const VIEW_W = 1280
 const VIEW_H = 640
 const REACH = 16
-const DAWN_TIME = 330 
+const DAWN_TIME = 330
 const NIGHT_DARK = 0.84
 const TORCH_RANGE = 150
 
@@ -51,7 +51,7 @@ export function createLevel2({
     tileCentre(level.start.ty),
   )
   player.stones = Math.max(player.stones, 2)
-  player.stepRadius = 2 * TILE // the rain muffles footsteps
+  player.stepRadius = 2 * TILE 
   const guards = level.guards.map((def) => createGuard(def))
   const vehicles = level.vehicles.map((def) => createVehicle(def))
   let stones = []
@@ -88,7 +88,7 @@ export function createLevel2({
   let nextStrike = 8 + Math.random() * 6
   let strikeT = -1 
   let flashId = 0
-  let foreFlicker = -1 
+  let foreFlicker = -1
 
   const say = (text, seconds = 4, warning = false) => {
     banner = { text: text.toUpperCase(), t: seconds, warning }

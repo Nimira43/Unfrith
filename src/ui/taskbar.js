@@ -24,7 +24,7 @@ export function createTaskbar() {
     const btn = e.target.closest('button[data-action]')
     if (btn && !btn.disabled) {
       handlers[btn.dataset.action]?.()
-      btn.blur() // keep keyboard input with the game
+      btn.blur()
     }
   })
 

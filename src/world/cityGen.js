@@ -8,7 +8,7 @@ export const PHASES = 3
 const W = 160
 const H = 100
 const STREET = 3
-const COL_BLOCKS = 11 
+const COL_BLOCKS = 11
 const ROW_BLOCKS = 7 
 const GUARDS = 10
 const RUBBLE = 16
@@ -58,8 +58,8 @@ export function generateCity(seed) {
 
   const colWidths = bandWidths(rng, W - 4, COL_BLOCKS, 9, 13)
   const rowWidths = bandWidths(rng, H - 4, ROW_BLOCKS, 8, 12)
-  const sx = []
-  const bx = [] 
+  const sx = [] 
+  const bx = []
   const sy = []
   const by = []
   let p = 2
@@ -84,7 +84,7 @@ export function generateCity(seed) {
   const nodeId = (i, j) => j * NX + i
   const nodeOf = (id) => ({ i: id % NX, j: Math.floor(id / NX) })
 
-  const edges = [] 
+  const edges = []
   for (let j = 0; j < NY; j++) {
     for (let i = 0; i < NX; i++) {
       if (i < NX - 1)
@@ -143,7 +143,7 @@ export function generateCity(seed) {
     for (const k of rng.shuffle([...wallKs]).slice(0, reopenCount))
       makeGate(edges[k])
 
-    const strict = attempt < 2800 
+    const strict = attempt < 2800
     const okPhases = [0, 1, 2].every((ph) => reachable(ph))
     const okClosed = !strict || !reachable(-1)
     accepted = okPhases && okClosed
@@ -220,7 +220,7 @@ export function generateCity(seed) {
       if (maxCw >= 3 && maxCh >= 3 && rng.chance(0.45)) {
         const cw = rng.int(3, maxCw)
         const ch = rng.int(3, maxCh)
-        const corner = rng.int(0, 3) 
+        const corner = rng.int(0, 3)
         const cx = corner % 2 === 0 ? ix : ix + iw - cw
         const cy = corner < 2 ? iy : iy + ih - ch
         for (let y = cy; y < cy + ch; y++) {

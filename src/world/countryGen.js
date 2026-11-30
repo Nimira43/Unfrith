@@ -36,6 +36,7 @@ export function generateCountry(seed) {
     }
   }
 
+  
   const ph1 = rng.next() * 6.28
   const ph2 = rng.next() * 6.28
   const riverX = (y) =>
@@ -56,7 +57,7 @@ export function generateCountry(seed) {
       if (gapIn-- <= 0) {
         gapIn = rng.int(7, 12)
         k++
-        horizontal ? (x += 2) : (y += 2) 
+        horizontal ? (x += 2) : (y += 2)
         continue
       }
       set(x, y, T.HEDGE)

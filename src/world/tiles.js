@@ -14,6 +14,7 @@ export const T = {
   FORD: 12,
   HEDGE: 13,
   BRIDGE: 14,
+  DOOR: 15,
 }
 
 export const SOLID = new Set([
