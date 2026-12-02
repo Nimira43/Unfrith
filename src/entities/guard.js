@@ -12,7 +12,16 @@ export const CAP_OFFICER = {
   cap: 'regime-red',
 }
 
-const TURN_RATE = 6 
+export const HIA_AGENT = {
+  name: 'HIA agent',
+  speeds: { patrol: 32, suspicious: 46, alert: 80, search: 44, return: 40 },
+  body: 'soot',
+  cap: 'concrete-500',
+  range: 96,
+  half: 0.85,
+}
+
+const TURN_RATE = 6
 const REPATH_ALERT = 0.35
 const LOOK_TIME = 3
 const SEARCH_TIME = 7
@@ -56,12 +65,15 @@ export function createGuard(def, kind = CAP_OFFICER) {
     update(dt, world) {
       const { map, player } = world
       const dist = Math.hypot(player.x - g.x, player.y - g.y)
+
       const hiddenFromMe = player.hidden && !(g.state === 'alert' && dist < 28)
       const viewMul = world.viewMul ?? 1
       const cover = world.coverAt ? world.coverAt(player.x, player.y) : 1
-      const range = VIEW_RANGE * viewMul * cover
-      g.viewRange = VIEW_RANGE * viewMul
-      g.sees = !hiddenFromMe && canSee(map, g, player.x, player.y, range)
+      const baseRange = kind.range ?? VIEW_RANGE
+      const range = baseRange * viewMul * cover
+      g.viewRange = baseRange * viewMul
+      g.sees =
+        !hiddenFromMe && canSee(map, g, player.x, player.y, range, kind.half)
 
       if (world.flashId && world.flashId !== g._flashId) {
         g._flashId = world.flashId
@@ -257,7 +269,7 @@ export function createGuard(def, kind = CAP_OFFICER) {
     },
 
     drawCone(ctx, cam, map) {
-      const pts = conePoints(map, g, g.viewRange ?? VIEW_RANGE)
+      const pts = conePoints(map, g, g.viewRange ?? VIEW_RANGE, 18, kind.half)
       const colour =
         g.state === 'alert'
           ? palette.get('regime-red')

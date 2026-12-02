@@ -51,7 +51,7 @@ export function createLevel2({
     tileCentre(level.start.ty),
   )
   player.stones = Math.max(player.stones, 2)
-  player.stepRadius = 2 * TILE 
+  player.stepRadius = 2 * TILE
   const guards = level.guards.map((def) => createGuard(def))
   const vehicles = level.vehicles.map((def) => createVehicle(def))
   let stones = []
@@ -188,7 +188,7 @@ export function createLevel2({
   function darkness() {
     const p = 1 - remaining / DAWN_TIME
     let d = NIGHT_DARK
-    if (p > 0.6) d -= ((p - 0.6) / 0.4) * 0.52 
+    if (p > 0.6) d -= ((p - 0.6) / 0.4) * 0.52
     if (
       foreFlicker >= 0 &&
       (foreFlicker < 0.06 || (foreFlicker > 0.2 && foreFlicker < 0.25))
@@ -521,7 +521,6 @@ export function createLevel2({
         ctx.fillStyle = `rgba(120, 132, 146, ${((p - 0.6) / 0.4) * 0.16})`
         ctx.fillRect(0, 0, VIEW_W, VIEW_H)
       }
-      
       if (strikeT >= 0 && strikeT < 0.12) {
         ctx.fillStyle = withAlpha(palette.get('lightning'), 0.22)
         ctx.fillRect(0, 0, VIEW_W, VIEW_H)

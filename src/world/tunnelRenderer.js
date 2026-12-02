@@ -186,7 +186,7 @@ export function createTunnelRenderer(level) {
       case 'board': {
         g.fillStyle = C.wood
         g.fillRect(x, y, w, h)
-        g.fillStyle = '#8a6a44' 
+        g.fillStyle = '#8a6a44' // cork
         g.fillRect(x + 2, y + 2, w - 4, h - 4)
         const cards = 7
         for (let k = 0; k < cards; k++) {
@@ -210,7 +210,7 @@ export function createTunnelRenderer(level) {
         g.fillStyle = C.soot
         g.fillRect(x + 1, y + h - 3, w - 2, 2)
         if (p.type === 'desk') {
-          g.fillStyle = C.c700 
+          g.fillStyle = C.c700 // typewriter
           g.fillRect(x + 6, y + 6, 14, 9)
           g.fillStyle = C.paper
           g.fillRect(x + 9, y + 3, 8, 5)
@@ -271,7 +271,7 @@ export function createTunnelRenderer(level) {
         g.fillStyle = C.wood
         g.fillRect(x, y, w, h)
         for (let k = 0; k < p.w * 3; k++) {
-          g.fillStyle = k % 4 === 0 ? C.red : C.c300 // tins
+          g.fillStyle = k % 4 === 0 ? C.red : C.c300
           g.fillRect(x + 2 + k * 5, y + 4, 4, 7)
         }
         break

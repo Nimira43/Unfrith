@@ -1,4 +1,3 @@
-
 import { EVIDENCE, CORROBORATION, WEIGHT_DAMAGE } from '../data/evidence.js'
 import { gameState } from './gameState.js'
 
@@ -38,6 +37,16 @@ export function leak(id, recipient) {
   const e = EVIDENCE[id]
   if (!e || gameState.leaked[id]) return null
   gameState.leaked[id] = recipient
+
+  if (gameState.forgeries.includes(id)) {
+    gameState.hiaSuspicion += 10
+    return {
+      correct: false,
+      damage: 0,
+      message:
+        'Nothing. It was a forgery \u2014 and somewhere, the HIA are laughing.',
+    }
+  }
 
   if (recipient === e.leakTo) {
     const bonus =

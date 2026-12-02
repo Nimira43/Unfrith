@@ -10,9 +10,10 @@ export const gameState = {
   evidence: [], 
   leaked: {}, 
   links: [], 
+  forgeries: [],
   fracture: freshFracture(),
   hiaSuspicion: 0,
-  informant: null,
+  informant: null, 
   newcomer: null, 
   boardUnlocked: false,
   newcomerAdmitted: null, 
@@ -30,6 +31,7 @@ export const gameState = {
     gameState.links = []
     gameState.fracture = freshFracture()
     gameState.hiaSuspicion = 0
+    gameState.forgeries = []
     gameState.boardUnlocked = false
     gameState.informant =
       MEMBER_IDS[Math.floor(Math.random() * MEMBER_IDS.length)]

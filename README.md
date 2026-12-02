@@ -1,7 +1,5 @@
 # Unfriþ
 
-## by Nick Rabone
-
 _Unfriþ_ (Old English: **discord, the breaking of the peace**) is an overhead 2D stealth game set in an alternative, totalitarian Britain.
 
 > Obedience · Work · Worship
@@ -108,7 +106,7 @@ unfrith/
 
 ## Status
 
-**v0.6.1: Levels 1 to 3, with both Safe Passages.**
+**v0.7.0: Levels 1 to 4, with both Safe Passages.**
 
 - **Level 1, The City Maze:** a procedurally generated city (L-shaped buildings, hiding doorways, rooftop propaganda posters) whose walls shift whenever the curfew bell rings. Every generated city is checked to be escapable in every phase.
 - **Safe Passage I, Under the City:** dark tunnels with a torch-carrying patrol and alcoves to hide in, leading to the resistance base, where the people who will help you are waiting. Some of them, at least.
@@ -116,6 +114,7 @@ unfrith/
 - **Level 2, The Country Roads:** a stormy night in open country. Fields and hedgerows, forests that hide you but slow you, a river with bridges (and a quieter crossing), CAP patrol vans with headlights, a checkpoint, a hunting lodge. Lightning shows everything to everyone, and you must reach the farm before dawn.
 - **Safe Passage II, Back Underground:** a different way down, with two patrols. Back at the base: new evidence for the board, a stranger at the door, and decisions that will follow you.
 - **Level 3, The Headquarters:** an HIA office after hours. Keycard doors, sweeping cameras and a security office, desks and cabinets to search, an interrogation wing, archives, and the director's safe. Get the dossier and get out over the roof.
+- **Level 4, The Tunnels:** back underground, and the base has been compromised. Or has it? What you decided at the council table shapes everything: how many plain-clothes HIA agents hunt the dark, which friends' safe houses survive, whether the base still stands, and whether every document you are handed is what it seems. Then the final board, and east to the docks.
 - **Core:** input, camera, fixed-step loop, scenes, synthesised audio (rain, thunder, sirens), guard AI with vision cones, hearing, stone distraction and cover, doors that block sight, a lighting layer, taskbar and modals.
 
-Next: Level 4, the Tunnels.
+Next: Level 5, the Voyage.

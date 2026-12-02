@@ -13,6 +13,7 @@ export function createLighting(w, h) {
       g.clearRect(0, 0, w, h)
       g.fillStyle = `rgba(10, 12, 10, ${darkness})`
       g.fillRect(0, 0, w, h)
+
       g.globalCompositeOperation = 'destination-out'
       for (const l of lights) {
         const x = l.x - cam.x
@@ -42,6 +43,7 @@ export function createLighting(w, h) {
       }
 
       ctx.drawImage(layer, 0, 0)
+
       ctx.save()
       ctx.globalCompositeOperation = 'lighter'
       for (const l of lights) {

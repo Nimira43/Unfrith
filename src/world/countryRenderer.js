@@ -174,7 +174,7 @@ export function createCountryRenderer(level) {
             ? C.rust
             : C.roof
     g.fillStyle = C.soot
-    g.fillRect(x + 3, y + 3, w, h) // shadow
+    g.fillRect(x + 3, y + 3, w, h)
     g.fillStyle = roof
     g.fillRect(x, y, w, h)
     g.fillStyle = withAlpha('#000000', 0.25)

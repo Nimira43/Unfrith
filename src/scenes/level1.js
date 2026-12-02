@@ -18,7 +18,7 @@ import { modal } from '../ui/modal.js'
 const VIEW_W = 1280
 const VIEW_H = 640
 const BELL_INTERVAL = 22 
-const BELL_WARNING = 4 
+const BELL_WARNING = 4
 const REACH = 14 
 
 const CAPTURE_LINES = [

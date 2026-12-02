@@ -10,7 +10,10 @@ const NCY = 8
 
 export const BASE = { x: 64, y: 12, w: 28, h: 25 }
 
-export function generateTunnels(seed, { entry = 'west', patrols = 1 } = {}) {
+export function generateTunnels(
+  seed,
+  { entry = 'west', patrols = 1, havens = 0 } = {},
+) {
   const rng = createRandom(seed)
   const map = createTilemap(W, H)
   for (let i = 0; i < W * H; i++) map.tiles[i] = T.CITY_WALL
@@ -78,6 +81,29 @@ export function generateTunnels(seed, { entry = 'west', patrols = 1 } = {}) {
   else carve(1, oy(entryRow), 1, 3)
   carve(ox(NCX - 1) + 3, oy(doorRow), BASE.x - (ox(NCX - 1) + 3), 3)
 
+  const havenList = []
+  if (havens > 0) {
+    const depth = cellDepths(startCell, links, neighbours, key, NCX * NCY)
+    const deadEnds = []
+    for (let id = 0; id < NCX * NCY; id++) {
+      if (id === startCell || id === doorCell) continue
+      const degree = neighbours(id).filter((n) => links.has(key(id, n))).length
+      if (degree === 1 && depth[id] >= 4) deadEnds.push(id)
+    }
+    deadEnds.sort((a, b) => depth[b] - depth[a])
+    for (const id of deadEnds) {
+      if (havenList.length >= havens) break
+      const cx = id % NCX
+      const cy = Math.floor(id / NCX)
+      const spread = havenList.every(
+        (h) => Math.abs(h.cx - cx) + Math.abs(h.cy - cy) >= 3,
+      )
+      if (!spread) continue
+      carve(ox(cx) - 1, Math.max(1, oy(cy) - 1), 5, 5)
+      havenList.push({ cx, cy, tx: ox(cx) + 1, ty: oy(cy) + 1 })
+    }
+  }
+
   carve(BASE.x, BASE.y, BASE.w, BASE.h)
   const exitRows = [23, 24, 25]
   for (const y of exitRows) map.set(BASE.x + BASE.w, y, T.EXIT)
@@ -99,7 +125,7 @@ export function generateTunnels(seed, { entry = 'west', patrols = 1 } = {}) {
   prop('bunk', 79, 32, 2, 4)
   prop('generator', 87, 32, 4, 4)
   prop('stores', 66, 36, 6, 1)
-  props.sort((a, b) => (a.type === 'rug' ? -1 : b.type === 'rug' ? 1 : 0)) // rug drawn first
+  props.sort((a, b) => (a.type === 'rug' ? -1 : b.type === 'rug' ? 1 : 0))
 
   const decor = {
     chalkWall: { x: 82, y: BASE.y - 1, w: 9 },
@@ -224,6 +250,9 @@ export function generateTunnels(seed, { entry = 'west', patrols = 1 } = {}) {
   }
 
   return {
+    havens: havenList,
+    routeTiles: route.map(centre),
+    cellCentre: (cx, cy) => ({ tx: ox(cx) + 1, ty: oy(cy) + 1 }),
     seed,
     map,
     start:
@@ -258,4 +287,20 @@ function solveCells(start, goal, links, neighbours, key) {
   for (let c = goal; c !== null && c !== undefined; c = prev.get(c))
     path.push(c)
   return path.reverse()
+}
+
+function cellDepths(start, links, neighbours, key, count) {
+  const depth = new Array(count).fill(-1)
+  depth[start] = 0
+  const q = [start]
+  for (let qi = 0; qi < q.length; qi++) {
+    const cur = q[qi]
+    for (const n of neighbours(cur)) {
+      if (depth[n] < 0 && links.has(key(cur, n))) {
+        depth[n] = depth[cur] + 1
+        q.push(n)
+      }
+    }
+  }
+  return depth
 }

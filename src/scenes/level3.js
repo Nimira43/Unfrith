@@ -202,7 +202,7 @@ export function createLevel3({
     const c = checkpoints[checkpointIndex]
     player.x = c.x
     player.y = c.y
-    player.still = 1
+    player.still = 1 
     player.stones = Math.max(player.stones, 3)
     stones = []
     alarmT = 0
@@ -845,7 +845,11 @@ export function createLevel3({
     )
     ctx.fillStyle = palette.get('paper-dim')
     ctx.font = `italic 500 24px ${fonts.main}`
-    ctx.fillText('Level 4, the Tunnels, is not built yet.', VIEW_W / 2, 390)
+    ctx.fillText(
+      'Next: the Tunnels. Back to the base, if there is still a base.',
+      VIEW_W / 2,
+      390,
+    )
     ctx.globalAlpha = 1
     if (modeTime > 1) blink(ctx, 'PRESS ENTER', 470)
   }

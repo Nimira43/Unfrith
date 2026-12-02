@@ -119,10 +119,54 @@ export const EVIDENCE = {
       'OPERATION DAWN CHORUS. The HIA\u2019s plan to remove the Supreme Father, seize the Committee and blame the CAP. ' +
       'Signed: James Collins. Among the names of the new Committee: Ian Pattinson.',
   },
+  labnotes: {
+    id: 'labnotes',
+    number: 11,
+    name: 'The Laboratory Notes',
+    level: 4,
+    weight: 'major',
+    leakTo: 'CAP',
+    bond: 'Committee-CAP',
+    text:
+      'Notes copied from the Stafford laboratory: Committee-ordered \u201ccompliance trials\u201d on CAP recruits. ' +
+      'Dosages. Outcomes. A column headed simply \u201cLosses\u201d.',
+  },
+  salon: {
+    id: 'salon',
+    number: 12,
+    name: 'The Salon Recordings',
+    level: 4,
+    weight: 'major',
+    leakTo: 'CAP',
+    bond: 'Committee-CAP',
+    text:
+      'A wire recording from a Committee party. Laughter, glasses, and a voice saying the CAP are ' +
+      '\u201cdogs to be put down after the transition\u201d.',
+  },
+  manifests: {
+    id: 'manifests',
+    number: 13,
+    name: 'The Dock Manifests',
+    level: 4,
+    weight: 'minor',
+    leakTo: 'CAP',
+    bond: 'CAP-HIA',
+    text:
+      'Shipping manifests from the eastern docks: crates of HIA weapons landed at night and stored in ' +
+      'warehouses the CAP are forbidden to search.',
+  },
 }
 
 export const LEVEL1_EVIDENCE = ['roster', 'ledger', 'telegram']
 export const LEVEL2_EVIDENCE = ['checkpoint', 'ashby', 'photographs']
+export const LEVEL4_EVIDENCE = ['labnotes', 'salon', 'manifests']
+
+export const HAVEN_ITEMS = [
+  { item: 'labnotes', owner: 'angelica' },
+  { item: 'salon', owner: 'divine' },
+  { item: 'manifests', owner: 'nathan' },
+]
+
 export const LEVEL3_EVIDENCE = [
   'commanders',
   'transcripts',

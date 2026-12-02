@@ -3,9 +3,9 @@ import { T, SOLID, HIDING } from './tiles.js'
 
 export function createTilemap(w, h) {
   const tiles = new Uint8Array(w * h)
-  const gateAt = new Int16Array(w * h).fill(-1)
-  const gates = []
-  const doors = new Map()
+  const gateAt = new Int16Array(w * h).fill(-1) 
+  const gates = [] 
+  const doors = new Map() 
 
   const map = {
     w,

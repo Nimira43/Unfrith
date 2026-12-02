@@ -103,7 +103,7 @@ export function createSafePassage({
   let deadDropDone = false
   let boardWatchTimer = 12
   let knocked = false
-  let newcomer = null 
+  let newcomer = null
   let dialogue = null 
   let banner = null
   let prompt = null

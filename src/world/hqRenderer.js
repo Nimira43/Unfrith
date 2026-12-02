@@ -85,6 +85,7 @@ export function createHQRenderer(level) {
           g.fillRect(x, y, TILE, TILE)
           break
         default:
+          // offices: sterile mint tiles
           g.fillStyle = C.mintDark
           g.fillRect(x, y, TILE, TILE)
           g.fillStyle = C.mint
@@ -317,7 +318,7 @@ export function createHQRenderer(level) {
           if (horizontal) ctx.fillRect(x, y + 4, TILE, 8)
           else ctx.fillRect(x + 4, y, 8, TILE)
           if (d.clearance === 'sealed') {
-            ctx.fillStyle = C.soot 
+            ctx.fillStyle = C.soot
             for (let k = 0; k < 4; k++) {
               if (horizontal) ctx.fillRect(x + k * 4, y + 4, 2, 8)
               else ctx.fillRect(x + 4, y + k * 4, 8, 2)

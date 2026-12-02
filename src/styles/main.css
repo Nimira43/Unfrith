@@ -363,9 +363,9 @@ body {
 
 .card {
   position: absolute;
-  width: 168px;
-  height: 104px;
-  padding: 18px 12px 10px;
+  width: 132px;
+  height: 100px;
+  padding: 18px 10px 8px;
   background: var(--paper);
   color: var(--soot);
   box-shadow: 0 4px 10px rgba(0, 0, 0, 0.4);
@@ -419,19 +419,19 @@ body {
 
 .card__name {
   display: block;
-  margin-top: 4px;
-  font-size: 19px;
+  margin-top: 3px;
+  font-size: 16px;
   font-weight: 700;
   line-height: 1.1;
 }
 
 .card__stamp {
   position: absolute;
-  right: 6px;
-  bottom: 8px;
-  padding: 1px 6px;
+  right: 4px;
+  bottom: 6px;
+  padding: 1px 4px;
   font-family: var(--font-title);
-  font-size: 13px;
+  font-size: 10.5px;
   color: var(--regime-red);
   border: 2px solid var(--regime-red);
   transform: rotate(-8deg);

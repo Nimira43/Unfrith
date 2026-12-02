@@ -148,19 +148,19 @@ export function createVehicle(def) {
       ctx.fillStyle = palette.get('soot')
       ctx.fillRect(-14, -7, 28, 14)
       ctx.fillStyle = palette.get('concrete-700')
-      ctx.fillRect(-10, -5, 16, 10) // roof
+      ctx.fillRect(-10, -5, 16, 10)
       ctx.fillStyle = palette.get('regime-red')
-      ctx.fillRect(-8, -1, 12, 2) // CAP stripe
+      ctx.fillRect(-8, -1, 12, 2) 
       ctx.fillStyle = palette.get('concrete-500')
-      ctx.fillRect(7, -5, 4, 10) // windscreen
+      ctx.fillRect(7, -5, 4, 10) 
       ctx.fillStyle = palette.get('paper')
-      ctx.fillRect(13, -6, 2, 3) // headlights
+      ctx.fillRect(13, -6, 2, 3) 
       ctx.fillRect(13, 3, 2, 3)
       ctx.fillStyle = palette.get('regime-red')
-      ctx.fillRect(-14, -6, 2, 3) // tail lights
+      ctx.fillRect(-14, -6, 2, 3) 
       ctx.fillRect(-14, 3, 2, 3)
       if (v.state === 'stopped' && Math.floor(time * 6) % 2) {
-        ctx.fillStyle = palette.get('regime-red') // roof light flashing
+        ctx.fillStyle = palette.get('regime-red') 
         ctx.fillRect(-4, -3, 5, 6)
       }
       ctx.restore()

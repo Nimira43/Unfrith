@@ -5,7 +5,7 @@ export function startLoop({ update, render }) {
   let acc = 0
 
   const frame = (now) => {
-    acc += Math.min((now - last) / 1000, 0.25) 
+    acc += Math.min((now - last) / 1000, 0.25)
     last = now
     while (acc >= STEP) {
       update(STEP)

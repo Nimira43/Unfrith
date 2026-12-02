@@ -74,6 +74,7 @@ export function generateHQ(seed, { extraGuard = false } = {}) {
 
   for (let i = 0; i < W * H; i++) map.tiles[i] = T.CITY_WALL
 
+  // ---------- Corridors ----------
   for (const [y0, y1] of CORR_ROWS) {
     for (let y = y0; y <= y1; y++)
       for (let x = 2; x <= W - 3; x++) set(x, y, T.ROAD)
@@ -313,7 +314,6 @@ export function generateHQ(seed, { extraGuard = false } = {}) {
         const room = makeRoom(x0, y0, x1, y1, 'archives', 1, block)
         special.blueDoorArchives = corridorDoor(room, 'blue')
         reserveAround(room)
-        // rows of shelving with aisles at both ends
         for (let y = room.y + 2; y < room.y + room.h - 2; y += 3)
           prop('shelves', room.x + 3, y, room.w - 6, 1)
         for (let k = 0; k < 3; k++)
@@ -476,6 +476,7 @@ export function generateHQ(seed, { extraGuard = false } = {}) {
     for (let y = room.y + 2; y < room.y + room.h - 2; y += 4) {
       for (let x = room.x + 2; x < room.x + room.w - 3; x += 5) {
         if (!rng.chance(0.8)) continue
+        // only some desks have anything in their drawers worth a look
         const d = prop('desk', x, y, 3, 2)
         if (d && rng.chance(0.4)) searchable(d, 'a desk')
       }
@@ -567,7 +568,6 @@ export function generateHQ(seed, { extraGuard = false } = {}) {
     )
   if (blue) blue.contents = 'blue'
   if (contingency) contingency.contents = 'contingency'
-  
   for (const s of [blue, contingency]) {
     if (s)
       lights.push({
@@ -664,7 +664,6 @@ export function generateHQ(seed, { extraGuard = false } = {}) {
       }))
       .sort((a, b) => a.d - b.d)[0]
     if (best && best.d < 30) return { tx: best.l.tx, ty: best.l.ty }
-    
     for (let r = 0; r < 20; r++) {
       for (let oy = -r; oy <= r; oy++) {
         for (let ox = -r; ox <= r; ox++) {

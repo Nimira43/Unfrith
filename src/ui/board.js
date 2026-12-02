@@ -5,14 +5,14 @@ import { gameState } from '../systems/gameState.js'
 import { link, leak, isLinked, RECIPIENTS } from '../systems/fracture.js'
 import { fractureSVG, fractureSummary } from './fractureView.js'
 
-const CARD_W = 168
-const CARD_H = 104
+const CARD_W = 132
+const CARD_H = 100
 
 export function createBoard() {
   const root = document.getElementById('board')
   let selected = null
   let linking = false
-  let pending = null
+  let pending = null 
   let message = ''
   let onClose = null
 
@@ -77,7 +77,7 @@ export function createBoard() {
   }
 
   function cardPos(i) {
-    return { x: 28 + (i % 4) * 186, y: 148 + Math.floor(i / 4) * 140 }
+    return { x: 22 + (i % 5) * 146, y: 140 + Math.floor(i / 5) * 128 }
   }
 
   function render() {

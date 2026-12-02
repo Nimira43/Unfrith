@@ -9,7 +9,7 @@ const W = 160
 const H = 100
 const STREET = 3
 const COL_BLOCKS = 11
-const ROW_BLOCKS = 7 
+const ROW_BLOCKS = 7
 const GUARDS = 10
 const RUBBLE = 16
 
@@ -58,7 +58,7 @@ export function generateCity(seed) {
 
   const colWidths = bandWidths(rng, W - 4, COL_BLOCKS, 9, 13)
   const rowWidths = bandWidths(rng, H - 4, ROW_BLOCKS, 8, 12)
-  const sx = [] 
+  const sx = []
   const bx = []
   const sy = []
   const by = []
