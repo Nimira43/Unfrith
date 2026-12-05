@@ -1,5 +1,8 @@
+// The bottom taskbar: alert state, evidence, stones, bell timer, ticker and buttons.
+
 const $ = (id) => document.getElementById(id)
 
+// Kept short: the ticker sits in a narrow space between the stats and the buttons.
 const TICKER_LINES = [
   'Obedience · Work · Worship',
   'Curfew protects you',
@@ -24,7 +27,7 @@ export function createTaskbar() {
     const btn = e.target.closest('button[data-action]')
     if (btn && !btn.disabled) {
       handlers[btn.dataset.action]?.()
-      btn.blur()
+      btn.blur() // keep keyboard input with the game
     }
   })
 
@@ -65,12 +68,14 @@ export function createTaskbar() {
       const s = Math.max(0, Math.ceil(seconds))
       $('tb-bell').textContent = `0:${String(s).padStart(2, '0')}`
     },
+    // A countdown with its own label, e.g. Dawn 4:59
     timer(label, seconds) {
       $('tb-bell-label').textContent = label
       const s = Math.max(0, Math.ceil(seconds))
       $('tb-bell').textContent =
         `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`
     },
+    // A loudspeaker announcement that overrides the slogans for a while.
     announce(text, seconds = 4, warning = false) {
       override = text
       overrideTimer = seconds

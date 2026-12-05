@@ -1,8 +1,13 @@
+// Level 4 — The Tunnels. The base, compromised.
+// Visit the safe houses for the last documents, make your final leaks at the board,
+// and get out east to the docks. How hard it is depends on what you decided at the council table.
+
 import { TILE } from '../core/display.js'
+import { createRandom } from '../core/random.js'
 import { input } from '../core/input.js'
 import { palette, fonts } from '../core/palette.js'
 import { createCamera } from '../core/camera.js'
-import { sfx } from '../core/audio.js'
+import { sfx, ambience } from '../core/audio.js'
 import { noise } from '../systems/noise.js'
 import { gameState } from '../systems/gameState.js'
 import { brokenCount } from '../systems/fracture.js'
@@ -54,6 +59,7 @@ export function createLevel4({
   onExit,
   seed = (Math.random() * 2 ** 31) >>> 0,
 }) {
+  // ---------- What the council table decided ----------
   const o = gameState.outcome ?? {
     informantExposed: false,
     hiaTippedOff: true,
@@ -89,6 +95,7 @@ export function createLevel4({
     stones: r.stones,
   }))
 
+  // Who is still with us
   const gone = new Set()
   if (gameState.accused) gone.add(gameState.accused)
   if (gameState.newcomerAdmitted === false) gone.add(gameState.newcomer)
@@ -103,7 +110,8 @@ export function createLevel4({
         !(helps && id === gameState.newcomer),
     )
 
-  const order = [0, 1, 2].sort(() => Math.random() - 0.5)
+  // Which safe houses survived
+  const order = createRandom(seed ^ 0x51ab).shuffle([0, 1, 2])
   const fate = ['safe', 'safe', 'safe']
   if (o.hiaTippedOff) {
     fate[order[0]] = 'blown'
@@ -111,6 +119,7 @@ export function createLevel4({
   }
 
   const havens = HAVEN_ITEMS.map((h, k) => {
+    // the newcomer, if they are helping, runs their own safe house; someone else keeps this one
     const keeps =
       available.includes(h.owner) &&
       !used.has(h.owner) &&
@@ -147,6 +156,7 @@ export function createLevel4({
     })
   }
 
+  // People: one in each surviving safe house; the rest in the base, unless it was raided
   const members = []
   for (const h of havens) {
     if (h.state !== 'safe' || !h.owner) continue
@@ -165,6 +175,7 @@ export function createLevel4({
     }
   }
 
+  // ---------- The enemy ----------
   const R = level.routeTiles
   const pick = (f) =>
     R[Math.min(R.length - 1, Math.max(0, Math.floor(R.length * f)))]
@@ -215,6 +226,7 @@ export function createLevel4({
     return g
   })
 
+  // ---------- State ----------
   const boardSpot = {
     x: tileCentre(level.boardSpot.tx),
     y: tileCentre(level.boardSpot.ty),
@@ -258,6 +270,7 @@ export function createLevel4({
     }
   }
 
+  // ---------- Taskbar ----------
   const countHere = () =>
     HAVEN_ITEMS.filter((h) => gameState.hasEvidence(h.item)).length
   const showEvidence = () => {
@@ -304,6 +317,7 @@ export function createLevel4({
     )
   }
 
+  // ---------- Helpers ----------
   function restart() {
     player.x = checkpoint.x
     player.y = checkpoint.y
@@ -383,8 +397,10 @@ export function createLevel4({
     sfx.checkpoint()
   }
 
+  // ---------- Scene ----------
   return {
     enter() {
+      ambience.drips(true)
       taskbar.mode('game')
       taskbar.showBell(false)
       taskbar.enable('fracture', gameState.boardUnlocked)
@@ -396,6 +412,7 @@ export function createLevel4({
     },
 
     exit() {
+      ambience.drips(false)
       taskbar.showBell(true)
     },
 
@@ -528,6 +545,7 @@ export function createLevel4({
 
       members.forEach((mm) => mm.update(dt, map, player))
 
+      // ---------- What is near you ----------
       prompt = null
       const near = (p, r = REACH) =>
         Math.hypot(p.x - player.x, p.y - player.y) < r
@@ -603,6 +621,7 @@ export function createLevel4({
         }
       })
 
+      // ---------- The door to the docks ----------
       if (map.get(toTile(player.x), toTile(player.y)) === T.EXIT) {
         player.x -= TILE
         if (boardVisited) leave()
@@ -657,6 +676,7 @@ export function createLevel4({
       for (const mm of members) mm.draw(ctx, view)
       player.draw(ctx, view, time)
 
+      // ---------- Light: torches, candles, and the cigarettes of men who should not be here ----------
       const lights = [{ x: player.x, y: player.y, radius: 118, strength: 0.9 }]
       for (const g of guards) {
         if (g.kind === CAP_OFFICER) {
@@ -691,7 +711,7 @@ export function createLevel4({
         })
       }
       for (const l of level.lamps) {
-        if (l.base && raided && l.tx !== 77) continue 
+        if (l.base && raided && l.tx !== 77) continue // the raid put most of the base lamps out
         const flicker = l.base ? 1 : 0.85 + Math.sin(time * 7 + l.tx) * 0.08
         lights.push({
           x: tileCentre(l.tx),
@@ -712,6 +732,7 @@ export function createLevel4({
       }
       lighting.render(ctx, view, lights, 0.9)
 
+      // HIA agents' view, faintly, so the dark is dangerous but readable
       for (const g of guards) {
         if (g.kind !== HIA_AGENT) continue
         const pts = conePoints(
@@ -732,7 +753,7 @@ export function createLevel4({
         ctx.closePath()
         ctx.fill()
       }
-      
+      // the newcomer's gift: every agent marked for a while
       if (reveal > 0) {
         ctx.save()
         ctx.globalAlpha = Math.min(1, reveal / 2)
@@ -807,10 +828,12 @@ export function createLevel4({
     },
   }
 
+  // ---------- Drawing ----------
   function drawHaven(ctx, h, view) {
     const x = h.x - view.x
     const y = h.y - view.y
     if (x < -60 || y < -60 || x > VIEW_W + 60 || y > VIEW_H + 60) return
+    // bedroll and candle; slashed and scattered if the place was turned over
     ctx.fillStyle = palette.get(
       h.state === 'blown' ? 'concrete-700' : 'base-rug',
     )
@@ -969,9 +992,6 @@ export function createLevel4({
       VIEW_W / 2,
       340,
     )
-    ctx.fillStyle = palette.get('paper-dim')
-    ctx.font = `italic 500 24px ${fonts.main}`
-    ctx.fillText('Level 5, the Voyage, is not built yet.', VIEW_W / 2, 390)
     ctx.globalAlpha = 1
     if (modeTime > 1) blink(ctx, 'PRESS ENTER', 470)
   }

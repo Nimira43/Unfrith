@@ -1,3 +1,5 @@
+// A thrown stone: arcs to its target, lands with a noise guards will investigate.
+
 import { TILE } from '../core/display.js'
 import { palette } from '../core/palette.js'
 import { sfx } from '../core/audio.js'
@@ -6,6 +8,7 @@ import { noise } from '../systems/noise.js'
 export const THROW_RANGE = 9 * TILE
 const NOISE_RADIUS = 7 * TILE
 
+// Works out where a throw will land: clamped to range, stopped short by walls.
 export function throwTarget(map, fromX, fromY, toX, toY) {
   const angle = Math.atan2(toY - fromY, toX - fromX)
   const want = Math.min(Math.hypot(toX - fromX, toY - fromY), THROW_RANGE)
@@ -47,7 +50,7 @@ export function createStone(fromX, fromY, toX, toY) {
         const y = fromY + (toY - fromY) * k - cam.y
         const lift = Math.sin(k * Math.PI) * (8 + dist * 0.12)
         ctx.fillStyle = 'rgba(0,0,0,0.35)'
-        ctx.fillRect(Math.round(x) - 1, Math.round(y) - 1, 3, 2) 
+        ctx.fillRect(Math.round(x) - 1, Math.round(y) - 1, 3, 2) // shadow
         ctx.fillStyle = palette.get('concrete-300')
         ctx.fillRect(Math.round(x) - 1, Math.round(y - lift) - 1, 3, 3)
       } else {

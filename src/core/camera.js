@@ -1,3 +1,5 @@
+// Follows a target smoothly and clamps to the map edges.
+
 export function createCamera(viewW, viewH) {
   const cam = {
     x: 0,
@@ -17,6 +19,7 @@ export function createCamera(viewW, viewH) {
       cam.shake = Math.max(0, cam.shake - dt * 20)
     },
 
+    // Integer offset (keeps 16 px tiles crisp) with optional shake.
     offset() {
       const sx = cam.shake ? (Math.random() - 0.5) * cam.shake : 0
       const sy = cam.shake ? (Math.random() - 0.5) * cam.shake : 0

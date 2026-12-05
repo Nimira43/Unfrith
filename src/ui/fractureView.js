@@ -1,3 +1,6 @@
+// The Fracture drawn as a triangle whose sides crack as trust breaks.
+// Returns an SVG string (used on the evidence board and in the Fracture modal).
+
 import { gameState } from '../systems/gameState.js'
 import { BOND_BROKEN_AT } from '../systems/fracture.js'
 
@@ -26,6 +29,7 @@ export function fractureSVG({ dark = false } = {}) {
     const colour = broken ? 'var(--regime-red)' : ink
 
     if (broken) {
+      // split in the middle
       const mx = (x1 + x2) / 2
       const my = (y1 + y2) / 2
       const gx = (x2 - x1) * 0.07
@@ -36,6 +40,7 @@ export function fractureSVG({ dark = false } = {}) {
       out += line(x1, y1, x2, y2, colour, 3)
     }
 
+    // cracks: one small zigzag per 10 points of lost trust
     const cracks = Math.round((100 - value) / 10)
     const len = Math.hypot(x2 - x1, y2 - y1)
     const nx = -(y2 - y1) / len
@@ -48,6 +53,7 @@ export function fractureSVG({ dark = false } = {}) {
       out += `<polyline points="${cx},${cy} ${cx + nx * 6 * s + 2},${cy + ny * 6 * s} ${cx + nx * 3 * s - 2},${cy + ny * 3 * s + 3} ${cx + nx * 10 * s},${cy + ny * 10 * s}" fill="none" stroke="${colour}" stroke-width="1.2"/>`
     }
 
+    // the value, beside the side's midpoint
     const mx = (x1 + x2) / 2 - nx * 16
     const my = (y1 + y2) / 2 - ny * 16 + 4
     out += `<text x="${mx}" y="${my}" text-anchor="middle" font-family="var(--font-mono)" font-size="13" fill="${broken ? 'var(--regime-red)' : quiet}">${value}</text>`

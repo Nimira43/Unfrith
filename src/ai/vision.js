@@ -1,6 +1,8 @@
-export const VIEW_RANGE = 128 
-export const VIEW_HALF = 0.62 
-const CLOSE_SENSE = 20 
+// Vision cones: can a guard see a point, and the cone's shape for drawing.
+
+export const VIEW_RANGE = 128 // 8 tiles
+export const VIEW_HALF = 0.62 // ~35° either side
+const CLOSE_SENSE = 20 // noticed regardless of facing when this close
 
 export function angleDiff(a, b) {
   let d = b - a
@@ -26,6 +28,7 @@ export function canSee(
   return map.lineOfSight(guard.x, guard.y, tx, ty)
 }
 
+// Polygon of the cone, cut short by walls.
 export function conePoints(
   map,
   guard,

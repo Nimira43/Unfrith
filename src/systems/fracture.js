@@ -1,3 +1,6 @@
+// The Fracture: three bonds between the Committee, the CAP and the HIA.
+// Leaking evidence to the right power weakens the bond it names.
+
 import { EVIDENCE, CORROBORATION, WEIGHT_DAMAGE } from '../data/evidence.js'
 import { gameState } from './gameState.js'
 
@@ -17,6 +20,7 @@ export function isLinked(a, b) {
   )
 }
 
+// Try to string two documents together. Only documents that tell the same story will hold.
 export function link(a, b) {
   if (a === b) return { ok: false, message: 'Choose a different document.' }
   if (isLinked(a, b)) return { ok: false, message: 'These are already linked.' }
@@ -33,11 +37,13 @@ export function link(a, b) {
   }
 }
 
+// Leak a document to one of the three powers.
 export function leak(id, recipient) {
   const e = EVIDENCE[id]
   if (!e || gameState.leaked[id]) return null
   gameState.leaked[id] = recipient
 
+  // a forgery planted by the informant: worthless, and the HIA know you fell for it
   if (gameState.forgeries.includes(id)) {
     gameState.hiaSuspicion += 10
     return {

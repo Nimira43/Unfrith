@@ -1,11 +1,13 @@
+// The tile grid, shifting gates, collision and line of sight.
+
 import { TILE } from '../core/display.js'
 import { T, SOLID, HIDING } from './tiles.js'
 
 export function createTilemap(w, h) {
   const tiles = new Uint8Array(w * h)
-  const gateAt = new Int16Array(w * h).fill(-1) 
-  const gates = [] 
-  const doors = new Map() 
+  const gateAt = new Int16Array(w * h).fill(-1) // tile index → gate id
+  const gates = [] // { id, tiles: [index], closedIn: Set<phase>, closed, warning }
+  const doors = new Map() // tile index → { tx, ty, clearance, open }
 
   const map = {
     w,
@@ -13,6 +15,7 @@ export function createTilemap(w, h) {
     tiles,
     gates,
     doors,
+    // While true, isSolid answers for the player (locked doors are walls to them).
     forPlayer: false,
     playerCanPass: () => true,
     pxW: w * TILE,
@@ -46,6 +49,7 @@ export function createTilemap(w, h) {
 
     gateAtTile: (tx, ty) => (map.inBounds(tx, ty) ? gateAt[ty * w + tx] : -1),
 
+    // Set every gate to its state for the given phase.
     applyPhase(phase) {
       const changed = []
       for (const g of gates) {
@@ -59,6 +63,7 @@ export function createTilemap(w, h) {
       return changed
     },
 
+    // Flag the gates that will change at the next phase (they flicker as a warning).
     warnPhase(nextPhase) {
       for (const g of gates) g.warning = g.closedIn.has(nextPhase) !== g.closed
     },
@@ -82,6 +87,7 @@ export function createTilemap(w, h) {
       return SOLID.has(t)
     },
 
+    // Blocks sight (and thrown stones)? Walls do; doors only while closed.
     isOpaque(tx, ty) {
       if (!map.inBounds(tx, ty)) return true
       const i = ty * w + tx
@@ -98,6 +104,7 @@ export function createTilemap(w, h) {
     solidAtPx: (px, py) =>
       map.isSolid(Math.floor(px / TILE), Math.floor(py / TILE)),
 
+    // Does an axis-aligned box (centre x, y; half sizes hw, hh) overlap any solid tile?
     boxHitsSolid(x, y, hw, hh) {
       const x0 = Math.floor((x - hw) / TILE)
       const x1 = Math.floor((x + hw - 0.001) / TILE)
@@ -111,6 +118,7 @@ export function createTilemap(w, h) {
       return false
     },
 
+    // Clear line between two points? Samples every 4 px.
     lineOfSight(x0, y0, x1, y1) {
       const dx = x1 - x0
       const dy = y1 - y0
@@ -122,6 +130,7 @@ export function createTilemap(w, h) {
       return true
     },
 
+    // Distance along a ray until it hits something solid (for vision cones and throws).
     rayLength(x, y, angle, maxLen) {
       const cx = Math.cos(angle)
       const cy = Math.sin(angle)
@@ -131,6 +140,7 @@ export function createTilemap(w, h) {
       return maxLen
     },
 
+    // Nearest passable tile to (tx, ty), by breadth-first search.
     nearestOpen(tx, ty) {
       if (!map.isSolid(tx, ty)) return { tx, ty }
       const seen = new Uint8Array(w * h)

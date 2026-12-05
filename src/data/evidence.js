@@ -1,3 +1,6 @@
+// Evidence catalogue. Items are added level by level; the full list of 13 is in the design document.
+// leakTo: the power that is hurt most by seeing it. bond: the bond of the Fracture it weakens.
+
 export const EVIDENCE = {
   roster: {
     id: 'roster',
@@ -161,6 +164,7 @@ export const LEVEL1_EVIDENCE = ['roster', 'ledger', 'telegram']
 export const LEVEL2_EVIDENCE = ['checkpoint', 'ashby', 'photographs']
 export const LEVEL4_EVIDENCE = ['labnotes', 'salon', 'manifests']
 
+// Who keeps each Level 4 document in their safe house, unless they are gone.
 export const HAVEN_ITEMS = [
   { item: 'labnotes', owner: 'angelica' },
   { item: 'salon', owner: 'divine' },
@@ -174,6 +178,8 @@ export const LEVEL3_EVIDENCE = [
   'dossier',
 ]
 
+// Pairs that tell the same story. Linked on the board before leaking: +5 each.
+// Later items (commanders, ashby, photographs, contingency, dossier, salon) arrive in later levels.
 export const CORROBORATION = [
   ['telegram', 'dossier'],
   ['photographs', 'dossier'],

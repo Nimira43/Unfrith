@@ -1,8 +1,12 @@
+// Level 3 — The Headquarters.
+// Get into the HIA's regional office, find the keycards, and steal the coup dossier
+// from the director's safe. Then get out over the roof.
+
 import { TILE } from '../core/display.js'
 import { input } from '../core/input.js'
 import { palette, fonts } from '../core/palette.js'
 import { createCamera } from '../core/camera.js'
-import { sfx } from '../core/audio.js'
+import { sfx, ambience } from '../core/audio.js'
 import { noise } from '../systems/noise.js'
 import { gameState } from '../systems/gameState.js'
 import { EVIDENCE, LEVEL3_EVIDENCE } from '../data/evidence.js'
@@ -59,8 +63,9 @@ export function createLevel3({
     y: tileCentre(r.ty),
     stones: r.stones,
   }))
-  let grace = 0 
+  let grace = 0 // seconds after a restart when guards cannot see or hear you
 
+  // what the newcomer did for us, if they were a friend and we let them in
   const helps = !!gameState.outcome?.newcomerHelps
   const helper = helps ? MEMBERS[gameState.newcomer] : null
 
@@ -72,8 +77,8 @@ export function createLevel3({
   let alarms = 0
   let sirenTimer = 0
   let safeProgress = 0
-  let search = null 
-  let note = null 
+  let search = null // { s, t, x, y }
+  let note = null // { title, text, t }
   let deniedAt = -10
 
   map.playerCanPass = (door) =>
@@ -131,6 +136,7 @@ export function createLevel3({
     }
   }
 
+  // ---------- Taskbar ----------
   const countHere = () =>
     LEVEL3_EVIDENCE.filter((id) => gameState.hasEvidence(id)).length
   const showEvidence = () => {
@@ -184,6 +190,8 @@ export function createLevel3({
     )
   }
 
+  // ---------- Helpers ----------
+  // radius: how far away guards respond (a camera calls the nearby ones; the wired safe calls everyone)
   function raiseAlarm(x, y, why, radius = Infinity) {
     if (alarmT <= 0) {
       alarms++
@@ -202,7 +210,7 @@ export function createLevel3({
     const c = checkpoints[checkpointIndex]
     player.x = c.x
     player.y = c.y
-    player.still = 1 
+    player.still = 1 // already keeping still: hidden at once if the chalk mark is on a cupboard
     player.stones = Math.max(player.stones, 3)
     stones = []
     alarmT = 0
@@ -210,6 +218,7 @@ export function createLevel3({
     grace = 3
     guards.forEach((g) => {
       g.reset()
+      // anyone who would start near you begins at the far end of their round instead
       if (Math.hypot(g.x - c.x, g.y - c.y) < TILE * 14) {
         const far = g.route.length
           ? [...g.route].sort(
@@ -300,6 +309,7 @@ export function createLevel3({
   }
 
   function world() {
+    // just after a restart you are invisible and silent for a moment
     const seen = grace > 0 ? { ...player, hidden: true } : player
     return {
       map,
@@ -327,8 +337,10 @@ export function createLevel3({
     }
   }
 
+  // ---------- Scene ----------
   return {
     enter() {
+      ambience.hum(true)
       taskbar.mode('game')
       taskbar.showBell(false)
       taskbar.enable('fracture', gameState.boardUnlocked)
@@ -340,6 +352,7 @@ export function createLevel3({
     },
 
     exit() {
+      ambience.hum(false)
       map.playerCanPass = () => true
     },
 
@@ -381,6 +394,7 @@ export function createLevel3({
       const before = { x: player.x, y: player.y }
       player.update(dt, map)
 
+      // Searching: stand still for a moment
       if (search) {
         if (Math.hypot(player.x - search.x, player.y - search.y) > 4)
           search = null
@@ -390,6 +404,7 @@ export function createLevel3({
         }
       }
 
+      // Throwing
       const m = input.mouse
       if (m.clicked && player.stones > 0) {
         const aim = cam.toWorld(m.x, m.y)
@@ -401,6 +416,7 @@ export function createLevel3({
       stones.forEach((s) => s.update(dt))
       stones = stones.filter((s) => !s.done)
 
+      // Doors open for guards, and for you if you have the clearance
       for (const d of map.doors.values()) {
         const cx = tileCentre(d.tx)
         const cy = tileCentre(d.ty)
@@ -412,6 +428,7 @@ export function createLevel3({
         d.open = guardNear || youNear
       }
 
+      // Guards, cameras, alarm
       grace = Math.max(0, grace - dt)
       const w = world()
       for (const g of guards) {
@@ -451,10 +468,12 @@ export function createLevel3({
         }
       }
 
+      // ---------- What is near you ----------
       prompt = null
       const near = (p, r = REACH) =>
         Math.hypot(p.x - player.x, p.y - player.y) < r
 
+      // fallen plaster: something to throw
       for (const r of rubble) {
         if (r.stones <= 0 || !near(r)) continue
         const full = player.stones >= MAX_STONES
@@ -471,6 +490,7 @@ export function createLevel3({
         }
       }
 
+      // the safe: hold E
       if (near(safeSpot, REACH + 4) && !dossierTaken) {
         const need = helps ? SAFE_TIME_WITH_CODE : SAFE_TIME
         prompt = {
@@ -514,6 +534,7 @@ export function createLevel3({
         }
       }
 
+      // locked doors you are pushing against
       if (!prompt) {
         for (const d of map.doors.values()) {
           if (map.playerCanPass(d)) continue
@@ -605,6 +626,7 @@ export function createLevel3({
       for (const g of guards) g.draw(ctx, view, time)
       player.draw(ctx, view, time)
 
+      // ---------- Light ----------
       const lights = [{ x: player.x, y: player.y, radius: 86, strength: 0.75 }]
       for (const g of guards)
         lights.push({ x: g.x, y: g.y, radius: 40, strength: 0.4 })
@@ -624,6 +646,7 @@ export function createLevel3({
       }
       lighting.render(ctx, view, lights, 0.62)
 
+      // the alarm: the whole floor pulses red
       if (alarmT > 0) {
         ctx.fillStyle = withAlpha(
           palette.get('regime-red'),
@@ -632,6 +655,7 @@ export function createLevel3({
         ctx.fillRect(0, 0, VIEW_W, VIEW_H)
       }
 
+      // search progress
       if (search)
         drawProgress(
           ctx,
@@ -692,6 +716,7 @@ export function createLevel3({
     },
   }
 
+  // ---------- Overlays ----------
   function drawKeys(ctx) {
     const items = []
     if (hasBlue) items.push(['BLUE', palette.get('clear-blue')])

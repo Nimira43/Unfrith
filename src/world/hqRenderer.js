@@ -1,3 +1,6 @@
+// Draws the Headquarters: sterile mint offices, grimy grey corridors, steel and paperwork.
+// Static parts are pre-rendered once; doors are drawn every frame.
+
 import { TILE } from '../core/display.js'
 import { palette, fonts } from '../core/palette.js'
 import { createRandom } from '../core/random.js'
@@ -37,6 +40,7 @@ export function createHQRenderer(level) {
 
   const roleOf = (tx, ty) => rooms[roomOf[ty * map.w + tx]]?.role
 
+  // ---------- Floors ----------
   for (let ty = 0; ty < map.h; ty++) {
     for (let tx = 0; tx < map.w; tx++) {
       const t = map.get(tx, ty)
@@ -45,6 +49,7 @@ export function createHQRenderer(level) {
       if (t === T.CITY_WALL) continue
       const role = roleOf(tx, ty)
       if (!role) {
+        // corridor linoleum, scuffed
         g.fillStyle = C.grime
         g.fillRect(x, y, TILE, TILE)
         g.fillStyle = C.grimeDark
@@ -95,6 +100,7 @@ export function createHQRenderer(level) {
     }
   }
 
+  // ---------- Walls: dark grime with a mint dado where they meet a floor ----------
   const floorish = (t) => t !== T.CITY_WALL
   for (let ty = 0; ty < map.h; ty++) {
     for (let tx = 0; tx < map.w; tx++) {
@@ -116,6 +122,7 @@ export function createHQRenderer(level) {
     }
   }
 
+  // ---------- The fire stair ----------
   if (level.exit) {
     const e = level.exit
     for (let k = 0; k < e.h * 4; k++) {
@@ -129,6 +136,7 @@ export function createHQRenderer(level) {
     g.fillText('ROOF', e.tx * TILE + 10, e.ty * TILE - 3)
   }
 
+  // ---------- Furniture ----------
   for (const p of level.props) drawProp(p)
 
   function drawProp(p) {
@@ -152,9 +160,9 @@ export function createHQRenderer(level) {
         g.fillStyle = p.type === 'bigdesk' ? C.wood : C.c500
         g.fillRect(x, y, w - 2, h - 3)
         g.fillStyle = C.paper
-        g.fillRect(x + 4 + rng.int(0, 8), y + 4, 8, 6)
+        g.fillRect(x + 4 + rng.int(0, 8), y + 4, 8, 6) // papers
         g.fillStyle = C.c900
-        g.fillRect(x + w - 16, y + 5, 7, 7)
+        g.fillRect(x + w - 16, y + 5, 7, 7) // telephone
         break
       case 'cabinet':
         g.fillStyle = C.c500
@@ -191,7 +199,7 @@ export function createHQRenderer(level) {
         if (p.type === 'celltable') {
           g.fillStyle = C.paper
           g.fillRect(x + 4, y + 4, 8, 6)
-          g.fillStyle = C.c900
+          g.fillStyle = C.c900 // the chair, and the drain
           g.fillRect(x + w / 2 - 3, y + h + 6, 6, 6)
           g.beginPath()
           g.arc(x + w / 2, y + h + 28, 3, 0, Math.PI * 2)
@@ -238,6 +246,7 @@ export function createHQRenderer(level) {
     }
   }
 
+  // ---------- Cupboards (hiding places) ----------
   for (const l of level.lockers) {
     const x = l.tx * TILE
     const y = l.ty * TILE
@@ -249,6 +258,7 @@ export function createHQRenderer(level) {
     g.fillRect(x + 7, y + 1, 2, TILE - 2)
   }
 
+  // ---------- The Supreme Father, watching over the director's office ----------
   if (level.portrait) {
     const x = level.portrait.tx * TILE
     const y = level.portrait.ty * TILE
@@ -258,11 +268,12 @@ export function createHQRenderer(level) {
     g.fillRect(x - 8, y + 2, 32, 12)
     g.fillStyle = C.soot
     g.beginPath()
-    g.arc(x + 8, y + 7, 3.5, 0, Math.PI * 2)
+    g.arc(x + 8, y + 7, 3.5, 0, Math.PI * 2) // a head, and no face
     g.fill()
     g.fillRect(x + 3, y + 10, 10, 4)
   }
 
+  // ---------- The front doors (sealed for the night) and the service door we came in by ----------
   if (level.frontDoors) {
     const f = level.frontDoors
     g.fillStyle = C.c500
@@ -276,6 +287,7 @@ export function createHQRenderer(level) {
     g.fillRect(s.tx * TILE + 4, s.ty * TILE - 8, 8, 32)
   }
 
+  // ---------- Per frame ----------
   return {
     drawBase(ctx, cam) {
       ctx.drawImage(
@@ -296,6 +308,7 @@ export function createHQRenderer(level) {
         const x = d.tx * TILE - cam.x
         const y = d.ty * TILE - cam.y
         if (x < -TILE || y < -TILE || x > cam.viewW || y > cam.viewH) continue
+        // which way does the door run? along the wall it sits in
         const horizontal =
           map.get(d.tx - 1, d.ty) === T.CITY_WALL ||
           map.get(d.tx + 1, d.ty) === T.CITY_WALL
@@ -310,6 +323,7 @@ export function createHQRenderer(level) {
         ctx.fillStyle = C.c900
         ctx.fillRect(x, y, TILE, TILE)
         if (d.open) {
+          // swung open: a thin slab against the frame
           ctx.fillStyle = colour
           if (horizontal) ctx.fillRect(x, y, 3, TILE)
           else ctx.fillRect(x, y, TILE, 3)
@@ -318,12 +332,13 @@ export function createHQRenderer(level) {
           if (horizontal) ctx.fillRect(x, y + 4, TILE, 8)
           else ctx.fillRect(x + 4, y, 8, TILE)
           if (d.clearance === 'sealed') {
-            ctx.fillStyle = C.soot
+            ctx.fillStyle = C.soot // hazard stripes on the fire door
             for (let k = 0; k < 4; k++) {
               if (horizontal) ctx.fillRect(x + k * 4, y + 4, 2, 8)
               else ctx.fillRect(x + 4, y + k * 4, 8, 2)
             }
           } else if (d.clearance !== 'open') {
+            // the card reader beside the door
             ctx.fillStyle = Math.floor(time * 2) % 2 ? colour : C.paper
             if (horizontal) ctx.fillRect(x + 6, y + 13, 4, 3)
             else ctx.fillRect(x + 13, y + 6, 3, 4)
@@ -332,6 +347,7 @@ export function createHQRenderer(level) {
       }
     },
 
+    // monitors flicker in the security office
     drawMonitors(ctx, cam, time, camerasOn) {
       const m = level.monitors
       if (!m) return

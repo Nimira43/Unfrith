@@ -1,3 +1,7 @@
+// A CAP patrol van. Drives back and forth along a road route with its headlights on.
+// If its headlights hold you long enough it stops, swings its spotlight onto you
+// and radios the officers on foot. It never leaves the road; touching it is capture.
+
 import { palette } from '../core/palette.js'
 import { canSee, conePoints, angleDiff } from '../ai/vision.js'
 import { tileCentre } from '../world/tilemap.js'
@@ -13,18 +17,18 @@ export function createVehicle(def) {
     x: 0,
     y: 0,
     heading: 0,
-    beam: 0,
+    beam: 0, // where the lights point (follows the heading, or the spotted player)
     i: 0,
     dir: 1,
     speed: 0,
-    state: 'drive', 
+    state: 'drive', // drive | stopped
     stopTimer: 0,
     suspicion: 0,
     sees: false,
     lastSeen: null,
 
     reset() {
-      v.i = route.length - 1 
+      v.i = route.length - 1 // start at the far end of the route
       v.dir = -1
       v.x = tileCentre(route[v.i].tx)
       v.y = tileCentre(route[v.i].ty)
@@ -36,6 +40,7 @@ export function createVehicle(def) {
       v.speed = 0
     },
 
+    // world: { map, player, viewMul, coverAt, flashId, onSpot(vehicle) }
     update(dt, world) {
       const { map, player } = world
       const cover = world.coverAt ? world.coverAt(player.x, player.y) : 1
@@ -73,6 +78,7 @@ export function createVehicle(def) {
 
       if (v.state === 'stopped') {
         v.speed = Math.max(0, v.speed - 220 * dt)
+        // spotlight swings to follow you while it can see you
         const want = v.sees
           ? Math.atan2(player.y - v.y, player.x - v.x)
           : v.beam
@@ -86,6 +92,7 @@ export function createVehicle(def) {
         return
       }
 
+      // drive along the route
       v.speed = Math.min(SPEED, v.speed + 60 * dt)
       const target = route[v.i]
       const tx = tileCentre(target.tx)
@@ -110,11 +117,13 @@ export function createVehicle(def) {
         -5 * dt,
         Math.min(5 * dt, angleDiff(v.beam, v.heading)),
       )
+      // move straight along the road path; the body turns smoothly for looks only
       const step = Math.min(v.speed * dt, dist)
       v.x += (dx / dist) * step
       v.y += (dy / dist) * step
     },
 
+    // lights for the lighting layer
     lights(map) {
       const fx = v.x + Math.cos(v.heading) * 12
       const fy = v.y + Math.sin(v.heading) * 12
@@ -148,19 +157,19 @@ export function createVehicle(def) {
       ctx.fillStyle = palette.get('soot')
       ctx.fillRect(-14, -7, 28, 14)
       ctx.fillStyle = palette.get('concrete-700')
-      ctx.fillRect(-10, -5, 16, 10)
+      ctx.fillRect(-10, -5, 16, 10) // roof
       ctx.fillStyle = palette.get('regime-red')
-      ctx.fillRect(-8, -1, 12, 2) 
+      ctx.fillRect(-8, -1, 12, 2) // CAP stripe
       ctx.fillStyle = palette.get('concrete-500')
-      ctx.fillRect(7, -5, 4, 10) 
+      ctx.fillRect(7, -5, 4, 10) // windscreen
       ctx.fillStyle = palette.get('paper')
-      ctx.fillRect(13, -6, 2, 3) 
+      ctx.fillRect(13, -6, 2, 3) // headlights
       ctx.fillRect(13, 3, 2, 3)
       ctx.fillStyle = palette.get('regime-red')
-      ctx.fillRect(-14, -6, 2, 3) 
+      ctx.fillRect(-14, -6, 2, 3) // tail lights
       ctx.fillRect(-14, 3, 2, 3)
       if (v.state === 'stopped' && Math.floor(time * 6) % 2) {
-        ctx.fillStyle = palette.get('regime-red') 
+        ctx.fillStyle = palette.get('regime-red') // roof light flashing
         ctx.fillRect(-4, -3, 5, 6)
       }
       ctx.restore()

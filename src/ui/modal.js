@@ -1,3 +1,7 @@
+// One modal at a time, styled as regime paperwork. The game pauses while it is open.
+// With `choices`, the modal shows a button per choice and must be answered
+// (Escape and Enter do nothing); `then` receives the value of the button picked.
+
 import { input } from '../core/input.js'
 
 const root = document.getElementById('modal')
@@ -63,7 +67,7 @@ export const modal = {
 
   close(fromChoice = false) {
     if (!modal.isOpen) return
-    if (pendingChoices && !fromChoice) return
+    if (pendingChoices && !fromChoice) return // a choice must be made
     root.hidden = true
     modal.isOpen = false
     input.clear()

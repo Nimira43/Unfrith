@@ -71,7 +71,13 @@ Bleak, but never pure black and white. Every colour is a CSS variable in `src/st
 | Mouse click          | Throw a stone where you aim                            |
 | Esc / P              | Pause                                                  |
 
+In the boat: **W** runs the motor (fast, loud), **Shift + W** rows (slow, silent), **A / D** steer and **S** backs water. Let go and the current carries you.
+
 Keep still (or sneak) in a doorway, alcove or thicket to hide. Footsteps carry; stones carry further.
+
+## Saving
+
+The game saves automatically at the start of every level and Safe Passage, in your browser's local storage. Choose **Continue** on the title screen to pick up where that stage began; **New Game** asks before it overwrites the save. Finishing the game clears it.
 
 ## Getting started
 
@@ -91,8 +97,8 @@ unfrith/
   src/
     main.js           # boot: fonts, display, loop, first scene
     core/             # display scaling, palette, loop, scene manager
-    world/            # tiles, tile map, A* pathfinding, city / tunnel / countryside generators, renderers, lighting
-    entities/         # player, guards, patrol vans, stones, resistance members
+    world/            # tiles, tile map, A* pathfinding, city / tunnel / countryside / HQ / sea generators, renderers, lighting
+    entities/         # player, guards, patrol vans, cameras, the boat, launches, stones, resistance members
     ai/               # vision cones
     systems/          # noise events, game state, the Fracture
     data/             # evidence catalogue, the resistance
@@ -106,7 +112,7 @@ unfrith/
 
 ## Status
 
-**v0.7.0: Levels 1 to 4, with both Safe Passages.**
+**v0.9.0: the whole game, from the City Maze to the broadcast, with saving between levels.**
 
 - **Level 1, The City Maze:** a procedurally generated city (L-shaped buildings, hiding doorways, rooftop propaganda posters) whose walls shift whenever the curfew bell rings. Every generated city is checked to be escapable in every phase.
 - **Safe Passage I, Under the City:** dark tunnels with a torch-carrying patrol and alcoves to hide in, leading to the resistance base, where the people who will help you are waiting. Some of them, at least.
@@ -115,6 +121,8 @@ unfrith/
 - **Safe Passage II, Back Underground:** a different way down, with two patrols. Back at the base: new evidence for the board, a stranger at the door, and decisions that will follow you.
 - **Level 3, The Headquarters:** an HIA office after hours. Keycard doors, sweeping cameras and a security office, desks and cabinets to search, an interrogation wing, archives, and the director's safe. Get the dossier and get out over the roof.
 - **Level 4, The Tunnels:** back underground, and the base has been compromised. Or has it? What you decided at the council table shapes everything: how many plain-clothes HIA agents hunt the dark, which friends' safe houses survive, whether the base still stands, and whether every document you are handed is what it seems. Then the final board, and east to the docks.
-- **Core:** input, camera, fixed-step loop, scenes, synthesised audio (rain, thunder, sirens), guard AI with vision cones, hearing, stone distraction and cover, doors that block sight, a lighting layer, taskbar and modals.
+- **Level 5, The Voyage:** down to the docks and out to sea in a stolen skiff. A motor that every launch can hear, or oars that no one can. Searchlights on the harbour mole, patrol launches, drifting fog banks to hide in, and currents you can read on the water. Somewhere out there, a ship with a radio mast. Then the broadcast, and one of three endings, decided by everything you did before it.
+- **Saving:** the game saves itself as each level and Safe Passage begins, layout included, and the title screen offers Continue. Close the browser mid-level and you begin that stage again.
+- **Core:** input, camera, fixed-step loop, scenes, synthesised audio, kept deliberately sparse (rain, thunder, sirens, the sea, foghorns, an outboard motor, a fluorescent hum, dripping water), guard AI with vision cones, hearing, stone distraction and cover, doors that block sight, a lighting layer, taskbar and modals.
 
-Next: Level 5, the Voyage.
+Next: tuning.

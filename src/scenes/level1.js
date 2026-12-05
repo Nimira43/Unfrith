@@ -1,3 +1,6 @@
+// Level 1 — The City Maze.
+// Escape the walled city. When the curfew bells ring, the walls move.
+
 import { TILE } from '../core/display.js'
 import { input } from '../core/input.js'
 import { palette, fonts } from '../core/palette.js'
@@ -17,9 +20,9 @@ import { modal } from '../ui/modal.js'
 
 const VIEW_W = 1280
 const VIEW_H = 640
-const BELL_INTERVAL = 22 
-const BELL_WARNING = 4
-const REACH = 14 
+const BELL_INTERVAL = 22 // seconds between shifts
+const BELL_WARNING = 4 // walls flicker this long before moving
+const REACH = 14 // px: how close to take something
 
 const CAPTURE_LINES = [
   'The cell door slams. You hear the key turn.',
@@ -67,12 +70,12 @@ export function createLevel1({
   let warned = false
   let lastWarnSecond = -1
 
-  let mode = 'intro'
+  let mode = 'intro' // intro | play | capture | complete
   let modeTime = 0
   let captureLine = ''
   let time = 0
   let prompt = null
-  let banner = null 
+  let banner = null // loudspeaker announcement: { text, t, warning }
 
   const say = (text, seconds = 4, warning = false) => {
     banner = { text: text.toUpperCase(), t: seconds, warning }
@@ -80,6 +83,7 @@ export function createLevel1({
 
   map.applyPhase(phase)
 
+  // Handy for testing in the browser console during development
   if (import.meta.env.DEV) {
     window.__level1 = {
       level,
@@ -93,6 +97,7 @@ export function createLevel1({
     }
   }
 
+  // ---------- Taskbar buttons ----------
   const showEvidence = () => {
     const items = LEVEL1_EVIDENCE.map((id) => {
       const e = EVIDENCE[id]
@@ -139,6 +144,7 @@ export function createLevel1({
     return LEVEL1_EVIDENCE.filter((id) => gameState.hasEvidence(id)).length
   }
 
+  // ---------- Helpers ----------
   function pushOutOfWalls() {
     if (map.boxHitsSolid(player.x, player.y, player.hw, player.hh)) {
       const t = map.nearestOpen(toTile(player.x), toTile(player.y))
@@ -162,7 +168,7 @@ export function createLevel1({
     player.stones = Math.max(player.stones, 2)
     stones = []
     guards.forEach((g) => g.reset())
-    
+    // keep guards from standing on the checkpoint
     for (const g of guards) {
       if (Math.hypot(g.x - c.x, g.y - c.y) < TILE * 10) g.wait = 4
     }
@@ -194,7 +200,7 @@ export function createLevel1({
       onAlert(alerted) {
         sfx.alert()
         say('Disturbance reported. All officers respond.', 3, true)
-        
+        // nearby officers come to help
         for (const g of guards) {
           if (g === alerted || g.state === 'alert') continue
           if (
@@ -209,6 +215,7 @@ export function createLevel1({
     }
   }
 
+  // ---------- Scene ----------
   return {
     enter() {
       taskbar.mode('game')
@@ -248,11 +255,13 @@ export function createLevel1({
         return
       }
 
+      // ---------- Play ----------
       if (input.wasPressed('escape', 'p')) {
         showPause()
         return
       }
 
+      // The curfew bell
       bellTimer -= dt
       if (bellTimer <= BELL_WARNING && !warned) {
         warned = true
@@ -280,6 +289,7 @@ export function createLevel1({
 
       player.update(dt, map)
 
+      // Throwing
       const m = input.mouse
       if (m.clicked && player.stones > 0) {
         const aim = cam.toWorld(m.x, m.y)
@@ -291,6 +301,7 @@ export function createLevel1({
       stones.forEach((s) => s.update(dt))
       stones = stones.filter((s) => !s.done)
 
+      // Guards
       const w = world()
       for (const g of guards) {
         g.update(dt, w)
@@ -299,6 +310,7 @@ export function createLevel1({
       }
       noise.clear()
 
+      // Caught?
       for (const g of guards) {
         if (
           g.state === 'alert' &&
@@ -314,6 +326,7 @@ export function createLevel1({
         }
       }
 
+      // Things to take
       prompt = null
       for (const e of evidence) {
         if (gameState.hasEvidence(e.id)) continue
@@ -344,6 +357,7 @@ export function createLevel1({
         }
       }
 
+      // Doorway hint
       if (!prompt && map.isHiding(toTile(player.x), toTile(player.y))) {
         prompt = {
           x: player.x,
@@ -352,6 +366,7 @@ export function createLevel1({
         }
       }
 
+      // Checkpoints
       checkpoints.forEach((c, k) => {
         if (
           k > checkpointIndex &&
@@ -364,6 +379,7 @@ export function createLevel1({
         }
       })
 
+      // The gate out
       if (map.get(toTile(player.x), toTile(player.y)) === T.EXIT) {
         mode = 'complete'
         modeTime = 0
@@ -372,6 +388,7 @@ export function createLevel1({
 
       cam.follow(player, map.pxW, map.pxH, dt)
 
+      // Taskbar
       const anyAlert = guards.some((g) => g.state === 'alert')
       const anySus = guards.some(
         (g) => g.state === 'suspicious' || g.state === 'search',
@@ -396,10 +413,13 @@ export function createLevel1({
 
       renderer.drawBase(ctx, view)
 
+      // chalk marks (checkpoints)
       for (const c of checkpoints)
         drawChalk(ctx, c.x - view.x, c.y - view.y, c.active)
+      // rubble
       for (const r of rubble)
         if (r.stones > 0) drawRubble(ctx, r.x - view.x, r.y - view.y, r.stones)
+      // evidence
       for (const e of evidence) {
         if (!gameState.hasEvidence(e.id))
           drawDocument(ctx, e.x - view.x, e.y - view.y, time)
@@ -412,6 +432,7 @@ export function createLevel1({
       player.draw(ctx, view, time)
       renderer.drawLamps(ctx, view)
 
+      // vignette
       const v = ctx.createRadialGradient(
         VIEW_W / 2,
         VIEW_H / 2,
@@ -425,6 +446,7 @@ export function createLevel1({
       ctx.fillStyle = v
       ctx.fillRect(0, 0, VIEW_W, VIEW_H)
 
+      // aim
       if (
         mode === 'play' &&
         input.mouse.inside &&
@@ -462,6 +484,7 @@ export function createLevel1({
     },
   }
 
+  // ---------- Overlays ----------
   function card(ctx, alpha = 0.82) {
     ctx.fillStyle = `rgba(28,29,27,${alpha})`
     ctx.fillRect(0, 0, VIEW_W, VIEW_H)
@@ -536,6 +559,7 @@ export function createLevel1({
     if (modeTime > 1) blinkPrompt(ctx, 'PRESS ENTER', 480)
   }
 
+  // Loudspeaker banner across the top of the play area
   function drawBanner(ctx) {
     const a = Math.min(1, banner.t * 2)
     ctx.save()
@@ -565,6 +589,7 @@ export function createLevel1({
   }
 }
 
+// ---------- Small drawings ----------
 function drawChalk(ctx, x, y, active) {
   ctx.save()
   ctx.globalAlpha = active ? 0.9 : 0.4

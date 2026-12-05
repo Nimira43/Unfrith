@@ -1,3 +1,7 @@
+// A member of the resistance, seen from above in the base.
+// Idles at their station (still, pacing or wandering) and can be given a task:
+// walk somewhere, wait, and walk back. Tasks are how visible tells are acted out.
+
 import { TILE } from '../core/display.js'
 import { findPath } from '../world/pathfinding.js'
 import { tileCentre, toTile } from '../world/tilemap.js'
@@ -14,12 +18,13 @@ export function createMember(def, home) {
     target: null,
     path: [],
     pause: 1 + Math.random() * 2,
-    task: null, 
+    task: null, // { stage: 'go' | 'wait' | 'back', wait, dest }
     paceLeg: 0,
 
     busy: () => !!m.task,
     gone: false,
 
+    // Move for good: walk to a new home and stay there. onArrive runs on arrival.
     relocate(map, newHome, onArrive = null) {
       home = newHome
       m.task = { stage: 'back', onArrive }
@@ -34,6 +39,7 @@ export function createMember(def, home) {
         ) ?? []
     },
 
+    // Walk to a tile, wait, then come home.
     sendTo(map, tx, ty, wait = 3) {
       m.task = { stage: 'go', wait }
       m.path = findPath(map, toTile(m.x), toTile(m.y), tx, ty, 8000) ?? []
@@ -44,6 +50,7 @@ export function createMember(def, home) {
       const near = Math.hypot(player.x - m.x, player.y - m.y) < TILE * 2.5
 
       if (near || home.idle === 'still') {
+        // turn to face whoever comes close
         if (near) m.angle = Math.atan2(player.y - m.y, player.x - m.x)
         return
       }
@@ -78,7 +85,7 @@ export function createMember(def, home) {
         const nx = m.x + (dx / d) * step
         const ny = m.y + (dy / d) * step
         if (map.boxHitsSolid(nx, ny, 4, 4)) {
-          m.target = null 
+          m.target = null // blocked: think again
           return
         }
         m.x = nx

@@ -1,3 +1,6 @@
+// A wall-mounted security camera. Sweeps back and forth; if it holds you in view
+// for long enough it raises the alarm. It cannot catch you, but it can send others.
+
 import { TILE } from '../core/display.js'
 import { palette } from '../core/palette.js'
 import { canSee, conePoints } from '../ai/vision.js'
@@ -5,11 +8,12 @@ import { withAlpha } from '../world/mapRenderer.js'
 
 export const CAMERA_RANGE = 150
 export const CAMERA_HALF = 0.3
-const SPOT_TIME = 0.7 
+const SPOT_TIME = 0.7 // seconds in view before it reports you
 
 export function createSecurityCamera(def) {
   const mountX = def.tx * TILE + TILE / 2
   const mountY = def.ty * TILE + TILE / 2
+  // the lens sits just out from the wall, in the direction it faces
   const x = mountX + Math.cos(def.base) * 9
   const y = mountY + Math.sin(def.base) * 9
 
@@ -54,6 +58,7 @@ export function createSecurityCamera(def) {
         ctx.closePath()
         ctx.fill()
       }
+      // the camera body on its bracket
       ctx.save()
       ctx.translate(mountX - cam.x, mountY - cam.y)
       ctx.rotate(c.angle)

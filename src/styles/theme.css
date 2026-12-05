@@ -1,25 +1,37 @@
-:root {
-  --font-main:
-    'Cormorant Garamond', Georgia, serif; 
-  --font-title:
-    'Stardos Stencil', 'Cormorant Garamond', serif; 
-  --font-mono:
-    'Special Elite', 'Courier New', monospace; 
+/*
+ * Unfriþ — theme
+ * Single source of truth for fonts and colours.
+ * The canvas reads these same variables through src/core/palette.js.
+ *
+ * Bleak, but never pure black and white: every neutral carries a little warmth or damp.
+ */
 
-  --soot: #1c1d1b; 
+:root {
+  /* ---------- Fonts ---------- */
+  --font-main:
+    'Cormorant Garamond', Georgia, serif; /* body text, dialogue, menus */
+  --font-title:
+    'Stardos Stencil', 'Cormorant Garamond', serif; /* titles, level names */
+  --font-mono:
+    'Special Elite', 'Courier New', monospace; /* dossiers, logs, taskbar data */
+
+  /* ---------- Core neutrals (concrete and soot) ---------- */
+  --soot: #1c1d1b; /* deepest background — never #000 */
   --concrete-900: #2a2b28;
   --concrete-700: #4a4b46;
   --concrete-500: #74756e;
   --concrete-300: #a8a69c;
-  --paper: #d8d2c4; 
-  --paper-dim: #a39d90; 
+  --paper: #d8d2c4; /* main text — never #fff */
+  --paper-dim: #a39d90; /* secondary text */
 
-  --regime-red: #9e2b25; 
+  /* ---------- The regime and the resistance ---------- */
+  --regime-red: #9e2b25; /* CAP, flags, slogans — the loudest colour */
   --regime-red-dark: #5e1a17;
-  --resistance-amber: #d9a441; 
-  --sodium: #c9822e; 
+  --resistance-amber: #d9a441; /* warm light: allies, safe places, hope */
+  --sodium: #c9822e; /* street lamps */
 
-  --city-slate: #2e3236; 
+  /* ---------- The City ---------- */
+  --city-slate: #2e3236; /* wet streets */
   --city-brick: #5b3a32;
   --city-puddle: #3b4a52;
   --city-roof: #3f403b;
@@ -29,6 +41,7 @@
   --city-kerb: #4d4f4b;
   --city-glass: #2a3539;
 
+  /* ---------- The Country Roads / Forest ---------- */
   --forest-950: #0f1a14;
   --forest-800: #1d2e22;
   --forest-600: #2f4a35;
@@ -42,6 +55,7 @@
   --country-mud: #3a3328;
   --country-roof: #3d3a35;
 
+  /* ---------- The Headquarters (sterile mint, grimy greys) ---------- */
   --hq-mint: #a8cbb7;
   --hq-mint-dark: #7fa894;
   --hq-tile: #c9cfc4;
@@ -51,6 +65,7 @@
   --clear-blue: #5b7a99;
   --hq-carpet: #3a2a26;
 
+  /* ---------- The Tunnels ---------- */
   --tunnel-brick: #3d3029;
   --tunnel-damp: #2b2e2a;
   --tunnel-water: #26332f;
@@ -59,12 +74,14 @@
   --base-wood: #5a4532;
   --base-rug: #5c4a2e;
 
+  /* ---------- The Docks and the Sea ---------- */
   --sea-deep: #142028;
   --sea: #22343e;
   --sea-fog: #8e979a;
   --dock-rust: #7a4a30;
   --searchlight: #f1ecd6;
 
+  /* ---------- Layout ---------- */
   --frame-w: 1280px;
   --frame-h: 720px;
   --taskbar-h: 80px;

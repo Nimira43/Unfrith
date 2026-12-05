@@ -1,3 +1,6 @@
+// Level 2 — The Country Roads.
+// Night, a thunderstorm, CAP everywhere. Reach the hideout farm in the east before dawn.
+
 import { TILE } from '../core/display.js'
 import { input } from '../core/input.js'
 import { palette, fonts } from '../core/palette.js'
@@ -23,7 +26,7 @@ import { fractureSVG, fractureSummary } from '../ui/fractureView.js'
 const VIEW_W = 1280
 const VIEW_H = 640
 const REACH = 16
-const DAWN_TIME = 330
+const DAWN_TIME = 330 // seconds of darkness left at the start
 const NIGHT_DARK = 0.84
 const TORCH_RANGE = 150
 
@@ -51,7 +54,7 @@ export function createLevel2({
     tileCentre(level.start.ty),
   )
   player.stones = Math.max(player.stones, 2)
-  player.stepRadius = 2 * TILE
+  player.stepRadius = 2 * TILE // the rain muffles footsteps
   const guards = level.guards.map((def) => createGuard(def))
   const vehicles = level.vehicles.map((def) => createVehicle(def))
   let stones = []
@@ -79,16 +82,18 @@ export function createLevel2({
   }
 
   let remaining = DAWN_TIME
-  let mode = 'intro' 
+  let mode = 'intro' // intro | play | capture | complete
   let modeTime = 0
   let time = 0
   let captureLine = ''
   let banner = null
   let prompt = null
+
+  // lightning
   let nextStrike = 8 + Math.random() * 6
-  let strikeT = -1 
+  let strikeT = -1 // seconds since the last strike (−1 = none showing)
   let flashId = 0
-  let foreFlicker = -1
+  let foreFlicker = -1 // the faint warning flicker before a strike
 
   const say = (text, seconds = 4, warning = false) => {
     banner = { text: text.toUpperCase(), t: seconds, warning }
@@ -110,6 +115,7 @@ export function createLevel2({
     }
   }
 
+  // ---------- Taskbar ----------
   const countHere = () =>
     LEVEL2_EVIDENCE.filter((id) => gameState.hasEvidence(id)).length
   const showEvidence = () => {
@@ -161,6 +167,7 @@ export function createLevel2({
     )
   }
 
+  // ---------- Helpers ----------
   function restart() {
     const c = checkpoints[checkpointIndex]
     player.x = c.x
@@ -188,7 +195,7 @@ export function createLevel2({
   function darkness() {
     const p = 1 - remaining / DAWN_TIME
     let d = NIGHT_DARK
-    if (p > 0.6) d -= ((p - 0.6) / 0.4) * 0.52
+    if (p > 0.6) d -= ((p - 0.6) / 0.4) * 0.52 // dawn thins the dark
     if (
       foreFlicker >= 0 &&
       (foreFlicker < 0.06 || (foreFlicker > 0.2 && foreFlicker < 0.25))
@@ -258,6 +265,7 @@ export function createLevel2({
     }
   }
 
+  // ---------- Scene ----------
   return {
     enter() {
       taskbar.mode('game')
@@ -305,6 +313,7 @@ export function createLevel2({
         return
       }
 
+      // ---------- Dawn ----------
       remaining -= dt
       if (remaining <= 0) {
         remaining = 0
@@ -314,6 +323,7 @@ export function createLevel2({
       if (Math.abs(remaining - 90) < dt)
         say('The sky is lightening. Hurry.', 4, true)
 
+      // ---------- Lightning ----------
       nextStrike -= dt
       if (nextStrike <= 1.1 && foreFlicker < 0) foreFlicker = 0
       if (foreFlicker >= 0) foreFlicker += dt
@@ -333,6 +343,7 @@ export function createLevel2({
 
       player.update(dt, map)
 
+      // Throwing
       const m = input.mouse
       if (m.clicked && player.stones > 0) {
         const aim = cam.toWorld(m.x, m.y)
@@ -353,6 +364,7 @@ export function createLevel2({
       for (const v of vehicles) v.update(dt, w)
       noise.clear()
 
+      // Caught?
       for (const g of guards) {
         if (
           g.state === 'alert' &&
@@ -373,6 +385,7 @@ export function createLevel2({
         }
       }
 
+      // ---------- Things to take ----------
       prompt = null
       for (const e of evidence) {
         if (
@@ -477,6 +490,7 @@ export function createLevel2({
       for (const g of guards) g.draw(ctx, view, time)
       player.draw(ctx, view, time)
 
+      // ---------- Light and dark ----------
       const lights = [{ x: player.x, y: player.y, radius: 140, strength: 0.85 }]
       for (const g of guards) {
         const range = g.viewRange ?? TORCH_RANGE
@@ -516,17 +530,20 @@ export function createLevel2({
       const dark = darkness()
       lighting.render(ctx, view, lights, dark)
 
+      // dawn: a cold grey wash creeping in
       const p = 1 - remaining / DAWN_TIME
       if (p > 0.6) {
         ctx.fillStyle = `rgba(120, 132, 146, ${((p - 0.6) / 0.4) * 0.16})`
         ctx.fillRect(0, 0, VIEW_W, VIEW_H)
       }
+      // the strike itself: a cold white flash
       if (strikeT >= 0 && strikeT < 0.12) {
         ctx.fillStyle = withAlpha(palette.get('lightning'), 0.22)
         ctx.fillRect(0, 0, VIEW_W, VIEW_H)
       }
       renderer.drawRain(ctx, strikeT >= 0 && strikeT < 0.3)
 
+      // the farm's light, shown at the screen edge when it is out of view
       drawFarmMarker(ctx, view)
 
       if (
@@ -565,6 +582,7 @@ export function createLevel2({
     },
   }
 
+  // ---------- Overlays ----------
   function drawFarmMarker(ctx, view) {
     const fx = farm.x - view.x
     const fy = farm.y - view.y
@@ -706,10 +724,11 @@ export function createLevel2({
   }
 }
 
+// ---------- Small drawings ----------
 function drawChalk(ctx, x, y, active) {
   ctx.save()
   ctx.globalAlpha = active ? 0.9 : 0.45
-  ctx.fillStyle = palette.get('concrete-500') 
+  ctx.fillStyle = palette.get('concrete-500') // a standing stone
   ctx.beginPath()
   ctx.ellipse(x, y, 7, 6, 0, 0, Math.PI * 2)
   ctx.fill()

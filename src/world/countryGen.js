@@ -1,3 +1,9 @@
+// Level 2 — The Country Roads generator.
+//
+// Dark fields divided by hedgerows, patches of forest, a river running north to south
+// (crossed by road bridges, and one hidden ford in the woods), winding roads between villages,
+// a hunting lodge deep in the trees, a CAP checkpoint, a burnt-out van, and the hideout farm in the east.
+
 import { createRandom } from '../core/random.js'
 import { createTilemap } from './tilemap.js'
 import { findPath } from './pathfinding.js'
@@ -21,6 +27,7 @@ export function generateCountry(seed) {
   const set = map.set
   const inside = (x, y) => x >= 3 && y >= 3 && x < W - 3 && y < H - 3
 
+  // ---------- Ground, with a wooded border ----------
   for (let y = 0; y < H; y++) {
     for (let x = 0; x < W; x++) {
       const d = Math.min(x, y, W - 1 - x, H - 1 - y)
@@ -28,6 +35,7 @@ export function generateCountry(seed) {
     }
   }
 
+  // ---------- Forests from smooth noise ----------
   const n1 = valueNoise(rng, W, H, 12)
   const n2 = valueNoise(rng, W, H, 5)
   for (let y = 5; y < H - 5; y++) {
@@ -36,6 +44,7 @@ export function generateCountry(seed) {
     }
   }
 
+  // ---------- The river ----------
   const ph1 = rng.next() * 6.28
   const ph2 = rng.next() * 6.28
   const riverX = (y) =>
@@ -45,6 +54,7 @@ export function generateCountry(seed) {
     for (let x = rx - 1; x <= rx + 1; x++) set(x, y, T.WATER)
   }
 
+  // ---------- Hedgerows across the open fields ----------
   for (let h = 0; h < 38; h++) {
     let x = rng.int(8, W - 9)
     let y = rng.int(8, H - 9)
@@ -56,7 +66,7 @@ export function generateCountry(seed) {
       if (gapIn-- <= 0) {
         gapIn = rng.int(7, 12)
         k++
-        horizontal ? (x += 2) : (y += 2) 
+        horizontal ? (x += 2) : (y += 2) // a two-tile gap (a field gate)
         continue
       }
       set(x, y, T.HEDGE)
@@ -64,6 +74,7 @@ export function generateCountry(seed) {
     }
   }
 
+  // ---------- Roads ----------
   const start = { x: 4, y: rng.int(30, 80) }
   const farmY = rng.int(25, 85)
   const roadEnd = { x: W - 22, y: farmY }
@@ -80,6 +91,7 @@ export function generateCountry(seed) {
   const START = 0
   const END = nodes.length - 1
 
+  // minimum spanning tree (Prim) plus a few extra roads
   const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y)
   const edges = []
   const inTree = new Set([0])
@@ -153,9 +165,11 @@ export function generateCountry(seed) {
     }
   }
 
+  // the lane up to the farm
   for (let x = roadEnd.x; x <= W - 17; x++)
     for (let y = farmY - 1; y <= farmY + 1; y++) set(x, y, T.ROAD)
 
+  // ---------- Buildings ----------
   const buildings = []
   const windows = []
   const clearAround = (x0, y0, w, h, r) => {
@@ -174,12 +188,14 @@ export function generateCountry(seed) {
     buildings.push({ x: x0, y: y0, w, h, kind })
   }
 
+  // the hideout farm
   const farm = { x: W - 16, y: farmY - 3, w: 7, h: 6 }
   building(farm.x, farm.y, farm.w, farm.h, 'farm')
   building(W - 13, farmY + 5, 5, 4, 'barn')
   for (let y = farmY - 1; y <= farmY + 1; y++) set(farm.x, y, T.EXIT)
   windows.push({ tx: farm.x + 3, ty: farm.y + 1, strong: true })
 
+  // the hunting lodge: deep in the most wooded spot away from the roads
   let lodge = null
   let bestScore = -1
   for (let k = 0; k < 500; k++) {
@@ -216,6 +232,7 @@ export function generateCountry(seed) {
   building(lodgeRect.x, lodgeRect.y, lodgeRect.w, lodgeRect.h, 'lodge')
   windows.push({ tx: lodge.x, ty: lodgeRect.y + lodgeRect.h - 1 })
 
+  // the CAP checkpoint: the busiest junction near the middle
   const mid = nodes
     .map((n, i) => ({ i, n }))
     .filter(({ i, n }) => i !== START && i !== END && n.x > 45 && n.x < 135)
@@ -226,6 +243,7 @@ export function generateCountry(seed) {
   windows.push({ tx: hut.x + 1, ty: hut.y + 1 })
   const barrier = { tx: cpNode.x, ty: cpNode.y }
 
+  // cottages at a few other junctions
   const cottageNodes = nodes
     .map((n, i) => ({ i, n }))
     .filter(({ i, n }) => i !== START && i !== END && n !== cpNode)
@@ -245,6 +263,7 @@ export function generateCountry(seed) {
     windows.push({ tx: cx + 1, ty: cy + 2 })
   }
 
+  // the burnt-out van, at the roadside on a quiet stretch
   let wreck = null
   const roadTiles = []
   for (let y = 6; y < H - 6; y++)
@@ -276,6 +295,7 @@ export function generateCountry(seed) {
     for (let y = wreck.y; y < wreck.y + wreck.h; y++)
       for (let x = wreck.x; x < wreck.x + wreck.w; x++) set(x, y, T.PROP)
 
+  // ---------- Trees inside the forests (after buildings and roads, so nothing is buried) ----------
   for (let y = 5; y < H - 5; y++) {
     for (let x = 5; x < W - 5; x++) {
       if (get(x, y) !== T.FOREST) continue
@@ -289,6 +309,7 @@ export function generateCountry(seed) {
     }
   }
 
+  // ---------- The hidden ford: a way across the river away from the bridges ----------
   let ford = null
   const fordCandidates = []
   for (let y = 12; y < H - 12; y++) {
@@ -313,6 +334,7 @@ export function generateCountry(seed) {
     }
   }
 
+  // ---------- Thickets (hiding places) by hedges and roadsides ----------
   const thickets = []
   for (let k = 0; k < 4000 && thickets.length < 34; k++) {
     const x = rng.int(6, W - 7)
@@ -333,6 +355,7 @@ export function generateCountry(seed) {
     thickets.push({ tx: x, ty: y })
   }
 
+  // ---------- Stones ----------
   const rubble = []
   for (let k = 0; k < 3000 && rubble.length < 14; k++) {
     const x = rng.int(8, W - 20)
@@ -341,6 +364,7 @@ export function generateCountry(seed) {
     rubble.push({ tx: x, ty: y, stones: 3 })
   }
 
+  // ---------- Evidence ----------
   const roadside = (r) => {
     for (const [ox, oy] of [
       [0, 0],
@@ -365,6 +389,7 @@ export function generateCountry(seed) {
     },
   ]
 
+  // ---------- Guards and vehicles ----------
   const startTile = { tx: 5, ty: start.y }
   const farFromStart = (p) =>
     Math.hypot(p.tx - startTile.tx, p.ty - startTile.ty) > 28
@@ -406,6 +431,7 @@ export function generateCountry(seed) {
     if (r.every(farFromStart)) guards.push({ route: r, kind: 'patrol' })
   }
 
+  // vehicles drive back and forth along long stretches of road
   const vehicles = []
   const pairs = []
   for (let a = 1; a < nodes.length; a++) {
@@ -421,6 +447,7 @@ export function generateCountry(seed) {
     vehicles.push({ route })
   }
 
+  // ---------- Checkpoints (chalk marks): the start, then about a third and two thirds across ----------
   const chalkNear = (targetX) => {
     const n = nodes
       .filter((nd, i) => i !== START && i !== END && nd !== cpNode)
@@ -429,6 +456,7 @@ export function generateCountry(seed) {
   }
   const checkpoints = [startTile, chalkNear(62), chalkNear(122)]
 
+  // ---------- Lights ----------
   const lights = []
   for (const w of windows)
     lights.push({
@@ -475,6 +503,7 @@ export function generateCountry(seed) {
     valid: true,
   }
 
+  // ---------- Validate: everything that matters can be reached from the start ----------
   const targets = [{ tx: farm.x, ty: farmY }, ...evidence, ...checkpoints]
   if (ford) targets.push(ford)
   level.valid =
@@ -484,6 +513,7 @@ export function generateCountry(seed) {
       (t) => !!findPath(map, startTile.tx, startTile.ty, t.tx, t.ty, 40000),
     )
 
+  // terrain rules used by movement and vision
   map.speedAt = (tx, ty) => {
     const t = get(tx, ty)
     return t === T.FOREST ? 0.58 : t === T.FORD ? 0.45 : 1
@@ -492,6 +522,8 @@ export function generateCountry(seed) {
 
   return level
 }
+
+// ---------- Helpers ----------
 
 function valueNoise(rng, w, h, cell) {
   const gw = Math.ceil(w / cell) + 2
@@ -538,6 +570,7 @@ function nearestField(map, tx, ty) {
   return map.nearestOpen(tx, ty)
 }
 
+// Breadth-first search over road and bridge tiles only (for vehicles).
 function roadPath(map, a, b) {
   const isRoad = (x, y) => [T.ROAD, T.BRIDGE].includes(map.get(x, y))
   const s = nearestRoad(map, a.x, a.y)

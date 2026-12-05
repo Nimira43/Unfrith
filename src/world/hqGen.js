@@ -1,3 +1,13 @@
+// Level 3 — The Headquarters generator.
+//
+// A regional HIA office at night: a grid of corridors around twelve blocks of rooms.
+// Public offices (no clearance), blue-clearance rooms (archives, interrogation wing,
+// security office), the red-clearance director's suite with the safe, and a sealed
+// fire stair that opens only once the coup dossier is taken.
+//
+// Keycards are placed so the order always works: blue is found in a public office,
+// red behind a blue door, and the safe behind the red one.
+
 import { createRandom } from '../core/random.js'
 import { createTilemap } from './tilemap.js'
 import { T, SOLID } from './tiles.js'
@@ -25,6 +35,7 @@ const BLOCK_ROWS = [
   [52, 73],
 ]
 
+// Which block does what (rows top to bottom, columns left to right)
 const TEMPLATES = [
   [
     ['stairs', 'archives', 'office', 'director'],
@@ -84,6 +95,7 @@ export function generateHQ(seed, { extraGuard = false } = {}) {
       for (let y = 2; y <= H - 3; y++) set(x, y, T.ROAD)
   }
 
+  // ---------- Blocks and their rooms ----------
   const template = rng.pick(TEMPLATES)
   const mirror = rng.chance(0.5)
   const roleAt = (bx, by) => template[by][mirror ? 3 - bx : bx]
@@ -112,6 +124,7 @@ export function generateHQ(seed, { extraGuard = false } = {}) {
     return room
   }
 
+  // a door from a room onto the corridor (on a side that faces one)
   function corridorDoor(room, clearance) {
     const sides = []
     const { x, y, w, h } = room
@@ -142,6 +155,7 @@ export function generateHQ(seed, { extraGuard = false } = {}) {
     b.doors.push({ tx, ty })
   }
 
+  // tiles just inside each door must stay clear of furniture
   const reserved = new Set()
   const reserveAround = (room) => {
     for (const d of room.doors) {
@@ -162,6 +176,7 @@ export function generateHQ(seed, { extraGuard = false } = {}) {
     return p
   }
 
+  // something you can search: the floor spot you stand on is the first free neighbour
   function searchable(p, label) {
     if (!p) return null
     const around = []
@@ -229,6 +244,7 @@ export function generateHQ(seed, { extraGuard = false } = {}) {
       const role = roleAt(bx, by)
       const [bx0, bx1] = BLOCK_COLS[bx]
       const [by0, by1] = BLOCK_ROWS[by]
+      // interior (inside the block's own walls)
       const x0 = bx0 + 1
       const x1 = bx1 - 1
       const y0 = by0 + 1
@@ -238,6 +254,7 @@ export function generateHQ(seed, { extraGuard = false } = {}) {
       const midX = Math.floor((x0 + x1) / 2)
 
       if (role === 'stairs') {
+        // the fire stair sits on the side nearest the outer wall
         const split = outerLeft ? x0 + 9 : x1 - 9
         const stair = outerLeft
           ? makeRoom(x0, y0, split - 1, y1, 'stairs', 'sealed', block)
@@ -249,6 +266,7 @@ export function generateHQ(seed, { extraGuard = false } = {}) {
         corridorDoor(office, 'open')
         reserveAround(stair)
         reserveAround(office)
+        // the stairs themselves: the way up to the roof
         const sx = outerLeft ? stair.x + 1 : stair.x + stair.w - 4
         special.exit = { tx: sx, ty: stair.y + 1, w: 3, h: 4 }
         for (let y = stair.y + 1; y < stair.y + 5; y++)
@@ -262,6 +280,7 @@ export function generateHQ(seed, { extraGuard = false } = {}) {
         const ante = makeRoom(x0, y0, midX - 1, y1, 'ante', 2, block)
         const office = makeRoom(midX + 1, y0, x1, y1, 'director', 2, block)
         if (mirror) {
+          // keep the office on the far side from the corridor junction
           ante.role = 'director'
           office.role = 'ante'
         }
@@ -275,6 +294,7 @@ export function generateHQ(seed, { extraGuard = false } = {}) {
         innerDoor(midX, rng.int(y0 + 3, y1 - 3), anteRoom, officeRoom)
         reserveAround(anteRoom)
         reserveAround(officeRoom)
+        // antechamber: the secretary's desk and a cabinet
         searchable(
           prop('desk', anteRoom.x + 3, anteRoom.y + 4, 3, 2),
           'the secretary’s desk',
@@ -283,6 +303,7 @@ export function generateHQ(seed, { extraGuard = false } = {}) {
           prop('cabinet', anteRoom.x + anteRoom.w - 2, anteRoom.y, 1, 1),
           'a filing cabinet',
         )
+        // the director's office: a big desk, the safe, the portrait
         const cx = officeRoom.x + Math.floor(officeRoom.w / 2) - 2
         searchable(
           prop('bigdesk', cx, officeRoom.y + 6, 5, 2),
@@ -297,6 +318,7 @@ export function generateHQ(seed, { extraGuard = false } = {}) {
           spot: { tx: safeProp.x, ty: safeProp.y + 1 },
         }
         special.portrait = { tx: cx + 2, ty: officeRoom.y - 1 }
+        // the rug is decoration only: drawn underneath, walkable
         props.unshift({
           type: 'rug',
           x: cx - 2,
@@ -314,6 +336,7 @@ export function generateHQ(seed, { extraGuard = false } = {}) {
         const room = makeRoom(x0, y0, x1, y1, 'archives', 1, block)
         special.blueDoorArchives = corridorDoor(room, 'blue')
         reserveAround(room)
+        // rows of shelving with aisles at both ends
         for (let y = room.y + 2; y < room.y + room.h - 2; y += 3)
           prop('shelves', room.x + 3, y, room.w - 6, 1)
         for (let k = 0; k < 3; k++)
@@ -333,6 +356,7 @@ export function generateHQ(seed, { extraGuard = false } = {}) {
         corridorDoor(office, 'blue')
         reserveAround(hall)
         reserveAround(office)
+        // three cells along the top of the hall, each walled with an open door
         const cellW = Math.floor((hall.w - 2) / 3)
         for (let c = 0; c < 3; c++) {
           const cx0 = hall.x + 1 + c * cellW
@@ -399,10 +423,12 @@ export function generateHQ(seed, { extraGuard = false } = {}) {
         continue
       }
 
+      // single-room blocks
       const room = makeRoom(x0, y0, x1, y1, role, 0, block)
       corridorDoor(room, 'open')
       reserveAround(room)
       if (role === 'office') {
+        // half the open-plan offices are split into two
         rooms.pop()
         for (let y = y0; y <= y1; y++)
           for (let x = x0; x <= x1; x++) roomOf[y * W + x] = -1
@@ -489,6 +515,7 @@ export function generateHQ(seed, { extraGuard = false } = {}) {
     roomLight(room, 0.3, 90)
   }
 
+  // ---------- Corridor details: cupboards, fluorescent strips, cameras ----------
   for (let k = 0; k < 600 && lockers.length < 26; k++) {
     const x = rng.int(3, W - 4)
     const y = rng.int(3, H - 4)
@@ -531,6 +558,7 @@ export function generateHQ(seed, { extraGuard = false } = {}) {
         colour: 'hq-fluorescent',
       })
 
+  // wall cameras: in the corridors, looking along them, and one in the archives
   const camAt = (tx, ty, base, sweep = 0.75) =>
     cameras.push({
       tx,
@@ -554,6 +582,7 @@ export function generateHQ(seed, { extraGuard = false } = {}) {
   if (archives)
     camAt(archives.x + archives.w, archives.y + 1, Math.PI * 0.75, 0.6)
 
+  // ---------- What is in the drawers ----------
   const inRoles = (s, roles) =>
     roles.includes(rooms[roomOf[s.spot.ty * W + s.spot.tx]]?.role)
   const publicOffice = searchables.filter((s) => inRoles(s, ['office']))
@@ -568,6 +597,7 @@ export function generateHQ(seed, { extraGuard = false } = {}) {
     )
   if (blue) blue.contents = 'blue'
   if (contingency) contingency.contents = 'contingency'
+  // somebody left their desk lamp on: a quiet hint where to look
   for (const s of [blue, contingency]) {
     if (s)
       lights.push({
@@ -602,6 +632,7 @@ export function generateHQ(seed, { extraGuard = false } = {}) {
     else s.contents = rng.pick(FLAVOUR)
   }
 
+  // ---------- Guards ----------
   const J = (x, y) => ({ tx: x, ty: y })
   const cx = CORR_COLS.map(([a]) => a + 1)
   const cy = CORR_ROWS.map(([a]) => a + 1)
@@ -648,9 +679,13 @@ export function generateHQ(seed, { extraGuard = false } = {}) {
         J(cx[2] + 2, cy[0] + 1),
       ],
     })
+  // make sure every guard post is on open floor
   for (const g of guards)
     g.route = g.route.map((p) => map.nearestOpen(p.tx, p.ty))
 
+  // ---------- Checkpoints: the loading bay, the middle of the building, near the director ----------
+  // Checkpoints after the first sit on a corridor cupboard, so a restart begins hidden.
+  // Prefer one near the wanted spot, but well clear of any guard post.
   const posts = guards.flatMap((g) => g.route)
   const inCupboard = (want) => {
     const best = lockers
@@ -664,6 +699,7 @@ export function generateHQ(seed, { extraGuard = false } = {}) {
       }))
       .sort((a, b) => a.d - b.d)[0]
     if (best && best.d < 30) return { tx: best.l.tx, ty: best.l.ty }
+    // none suitable: fit a new cupboard against a corridor wall near the wanted spot
     for (let r = 0; r < 20; r++) {
       for (let oy = -r; oy <= r; oy++) {
         for (let ox = -r; ox <= r; ox++) {
@@ -697,6 +733,7 @@ export function generateHQ(seed, { extraGuard = false } = {}) {
       inCupboard({ tx: red.tx + (red.tx > W / 2 ? -10 : 10), ty: cy[0] + 1 }),
     )
 
+  // ---------- Fallen plaster: something to throw ----------
   const rubble = []
   for (let k = 0; k < 2000 && rubble.length < 14; k++) {
     const x = rng.int(3, W - 4)
@@ -713,6 +750,7 @@ export function generateHQ(seed, { extraGuard = false } = {}) {
       continue
     rubble.push({ tx: x, ty: y, stones: 3 })
   }
+  // and one beside each checkpoint after the first
   for (const c of checkpoints.slice(1)) {
     const spot = [
       [1, 0],
@@ -750,6 +788,7 @@ export function generateHQ(seed, { extraGuard = false } = {}) {
     valid: false,
   }
 
+  // ---------- Validate: every key can be reached in order ----------
   const can = (allowed, target) =>
     reachable(map, special.start, target, allowed)
   const spotOf = (contents) =>
@@ -783,6 +822,7 @@ export function generateHQ(seed, { extraGuard = false } = {}) {
   return level
 }
 
+// Breadth-first search where doors are passable only if their clearance is allowed.
 function reachable(map, from, to, allowed) {
   if (!from || !to) return false
   const w = map.w

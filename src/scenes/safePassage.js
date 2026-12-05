@@ -1,8 +1,14 @@
+// Safe Passages I and II — the tunnels under the city, and the resistance base at the end of them.
+//
+// Passage I: one CAP officer in the tunnels; seven members in the base; first tells; the board.
+// Passage II: a different way down and two officers; a knock at the door (the newcomer);
+//             second tells; the board again; and one chance to name the informant.
+
 import { TILE } from '../core/display.js'
 import { input } from '../core/input.js'
 import { palette, fonts } from '../core/palette.js'
 import { createCamera } from '../core/camera.js'
-import { sfx } from '../core/audio.js'
+import { sfx, ambience } from '../core/audio.js'
 import { noise } from '../systems/noise.js'
 import { gameState } from '../systems/gameState.js'
 import { brokenCount } from '../systems/fracture.js'
@@ -33,6 +39,7 @@ const CAPTURE_LINES = [
   'The water was louder than you thought. Not loud enough.',
 ]
 
+// Where people stand in the base (tile units)
 const DOOR_INSIDE = { x: 90.5, y: 24.5, idle: 'still' }
 const NEWCOMER_WAIT = { x: 86.5, y: 24.5, idle: 'still' }
 const NEWCOMER_HOME = { x: 82.5, y: 25.5, idle: 'still' }
@@ -74,6 +81,7 @@ export function createSafePassage({
 
   const informantId = gameState.informant
   const newcomerId = gameState.newcomer
+  // Passage I tells come from tell1; Passage II from tell2
   const tellOf = (id) => (second ? MEMBERS[id].tell2 : MEMBERS[id].tell1)
   const passage1Informant =
     !second && present.includes(informantId) ? informantId : null
@@ -93,7 +101,7 @@ export function createSafePassage({
   const baseEntry = { x: tileCentre(BASE.x + 1), y: player.y }
 
   let checkpoint = { x: player.x, y: player.y }
-  let mode = 'intro' 
+  let mode = 'intro' // intro | play | capture | complete
   let modeTime = 0
   let time = 0
   let inBase = false
@@ -103,8 +111,8 @@ export function createSafePassage({
   let deadDropDone = false
   let boardWatchTimer = 12
   let knocked = false
-  let newcomer = null
-  let dialogue = null 
+  let newcomer = null // the newcomer's member entity, once they arrive
+  let dialogue = null // { name, role, lines, i, then }
   let banner = null
   let prompt = null
   let captureLine = ''
@@ -131,6 +139,7 @@ export function createSafePassage({
     if (!second) window.__sp1 = window.__sp
   }
 
+  // ---------- Taskbar ----------
   const showEvidence = () => {
     const items = gameState.evidence
       .map((id) => {
@@ -185,6 +194,7 @@ export function createSafePassage({
     )
   }
 
+  // ---------- Helpers ----------
   function restart() {
     player.x = checkpoint.x
     player.y = checkpoint.y
@@ -207,6 +217,7 @@ export function createSafePassage({
     const isInformant = m.id === informantId
     let lines
     if (second && m !== newcomer) {
+      // old friends: welcome back, a quirk, then chat or (for the informant) their second tell
       const third = isInformant ? d.tell2.line : d.chat2
       lines = talked.has(m.id) ? [d.quirk, third] : [d.back, d.quirk, third]
     } else if (second && m === newcomer) {
@@ -251,6 +262,7 @@ export function createSafePassage({
     }
   }
 
+  // Passage I: visible tells, acted out in front of the player
   function updateTells(dt) {
     if (!passage1Informant || !inBase) return
     const tell = tellOf(passage1Informant)
@@ -280,6 +292,7 @@ export function createSafePassage({
     }
   }
 
+  // Passage II: the knock at the door
   function updateNewcomer() {
     if (!second || knocked || !inBase || dialogue || board.isOpen) return
     if (time - arrivedAt < 10) return
@@ -338,6 +351,7 @@ export function createSafePassage({
     })
   }
 
+  // Passage II: one chance to name the informant
   function callTheTable() {
     const choices = members
       .filter((m) => !m.gone)
@@ -407,8 +421,10 @@ export function createSafePassage({
     )
   }
 
+  // ---------- Scene ----------
   return {
     enter() {
+      ambience.drips(true)
       taskbar.mode('game')
       taskbar.showBell(false)
       taskbar.enable('fracture', gameState.boardUnlocked)
@@ -420,6 +436,7 @@ export function createSafePassage({
     },
 
     exit() {
+      ambience.drips(false)
       taskbar.showBell(true)
     },
 
@@ -451,6 +468,7 @@ export function createSafePassage({
         return
       }
 
+      // Dialogue takes over the keys while open
       if (dialogue) {
         if (input.wasPressed('e', 'enter', ' ')) {
           dialogue.i++
@@ -472,6 +490,7 @@ export function createSafePassage({
       player.update(dt, map)
       if (!inBase && toTile(player.x) >= BASE.x) arrive()
 
+      // Throwing
       const m = input.mouse
       if (m.clicked && player.stones > 0 && !inBase) {
         const aim = cam.toWorld(m.x, m.y)
@@ -483,6 +502,7 @@ export function createSafePassage({
       stones.forEach((s) => s.update(dt))
       stones = stones.filter((s) => !s.done)
 
+      // The patrols never follow you into the base
       if (inBase) noise.clear()
       const seenPlayer = inBase ? { ...player, hidden: true } : player
       const world = {
@@ -528,6 +548,7 @@ export function createSafePassage({
       updateTells(dt)
       updateNewcomer()
 
+      // ---------- Things to do (E) ----------
       prompt = null
       for (const r of rubble) {
         if (
@@ -616,6 +637,7 @@ export function createSafePassage({
         }
       }
 
+      // ---------- The door out ----------
       if (map.get(toTile(player.x), toTile(player.y)) === T.EXIT) {
         const waitingOnNewcomer = second && gameState.newcomerAdmitted === null
         if (!boardVisited || waitingOnNewcomer) {
@@ -669,6 +691,7 @@ export function createSafePassage({
       for (const mm of members) mm.draw(ctx, view)
       player.draw(ctx, view, time)
 
+      // ---------- Light and dark ----------
       const lights = [{ x: player.x, y: player.y, radius: 118, strength: 0.9 }]
       for (const g of guards) {
         lights.push({
@@ -691,6 +714,7 @@ export function createSafePassage({
           colour: l.colour,
         })
       }
+      // the base is home: lit all through, warmly
       lights.push({
         x: tileCentre(BASE.x + BASE.w / 2),
         y: tileCentre(BASE.y + BASE.h / 2),
@@ -700,6 +724,7 @@ export function createSafePassage({
       })
       lighting.render(ctx, view, lights, 0.9)
 
+      // names above people in the base when you are close
       if (inBase) {
         ctx.font = `13px ${fonts.mono}`
         ctx.textAlign = 'center'
@@ -715,6 +740,7 @@ export function createSafePassage({
         }
       }
 
+      // aim line
       if (
         mode === 'play' &&
         !dialogue &&
@@ -755,6 +781,7 @@ export function createSafePassage({
     },
   }
 
+  // ---------- Overlays ----------
   function drawDialogue(ctx) {
     const x = 160
     const y = VIEW_H - 170

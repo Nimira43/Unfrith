@@ -1,3 +1,6 @@
+// The evidence board: pin documents, string together the ones that tell the same story,
+// and choose which power receives each leak.
+
 import { input } from '../core/input.js'
 import { sfx } from '../core/audio.js'
 import { EVIDENCE } from '../data/evidence.js'
@@ -5,6 +8,7 @@ import { gameState } from '../systems/gameState.js'
 import { link, leak, isLinked, RECIPIENTS } from '../systems/fracture.js'
 import { fractureSVG, fractureSummary } from './fractureView.js'
 
+// five across, three down: room for all thirteen documents
 const CARD_W = 132
 const CARD_H = 100
 
@@ -12,7 +16,7 @@ export function createBoard() {
   const root = document.getElementById('board')
   let selected = null
   let linking = false
-  let pending = null 
+  let pending = null // recipient awaiting confirmation
   let message = ''
   let onClose = null
 
@@ -84,6 +88,7 @@ export function createBoard() {
     const held = gameState.evidence
     if (selected && !held.includes(selected)) selected = null
 
+    // cards
     const cards = held
       .map((id, i) => {
         const e = EVIDENCE[id]
@@ -101,6 +106,7 @@ export function createBoard() {
       })
       .join('')
 
+    // strings between linked cards
     const strings = gameState.links
       .filter(([a, b]) => held.includes(a) && held.includes(b))
       .map(([a, b]) => {
@@ -110,6 +116,7 @@ export function createBoard() {
       })
       .join('')
 
+    // the selected document
     let detail = `<p class="board__hint">Select a document to read it.</p>`
     if (selected) {
       const e = EVIDENCE[selected]

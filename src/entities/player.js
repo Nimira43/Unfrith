@@ -1,12 +1,14 @@
+// The player: a dark hooded figure seen from above. No face, no name.
+
 import { TILE } from '../core/display.js'
 import { input } from '../core/input.js'
 import { palette } from '../core/palette.js'
 import { noise } from '../systems/noise.js'
 import { toTile } from '../world/tilemap.js'
 
-const WALK = 72 
+const WALK = 72 // px per second
 const SNEAK = 38
-const STEP_EVERY = 0.34 
+const STEP_EVERY = 0.34 // seconds between footstep noises when walking
 const STEP_RADIUS = 3 * TILE
 
 export const MAX_STONES = 5
@@ -23,8 +25,8 @@ export function createPlayer(x, y) {
     hidden: false,
     stones: 2,
     stepTimer: 0,
-    stepRadius: STEP_RADIUS, 
-    still: 0,
+    stepRadius: STEP_RADIUS, // footsteps carry this far (rain muffles them)
+    still: 0, // seconds without moving
 
     update(dt, map) {
       let dx = 0
@@ -42,7 +44,7 @@ export function createPlayer(x, y) {
         const terrain = map.speedAt ? map.speedAt(toTile(p.x), toTile(p.y)) : 1
         const speed = (p.sneaking ? SNEAK : WALK) * terrain
         p.angle = Math.atan2(dy, dx)
-        map.forPlayer = true 
+        map.forPlayer = true // locked doors are walls to the player
         moveAxis(map, (dx / len) * speed * dt, 0)
         moveAxis(map, 0, (dy / len) * speed * dt)
         map.forPlayer = false
@@ -60,6 +62,7 @@ export function createPlayer(x, y) {
         p.stepTimer = 0
       }
 
+      // Hidden while in a doorway and either keeping still or sneaking.
       p.hidden =
         map.isHiding(toTile(p.x), toTile(p.y)) && (p.sneaking || p.still > 0.25)
     },
@@ -70,6 +73,7 @@ export function createPlayer(x, y) {
       ctx.save()
       ctx.globalAlpha = p.hidden ? 0.45 : 1
 
+      // a single warm light marks the resistance
       ctx.strokeStyle = palette.get('resistance-amber')
       ctx.globalAlpha *= 0.55 + Math.sin(time * 3) * 0.15
       ctx.lineWidth = 1
@@ -78,12 +82,14 @@ export function createPlayer(x, y) {
       ctx.stroke()
       ctx.globalAlpha = p.hidden ? 0.45 : 1
 
+      // coat (shoulders)
       ctx.translate(x, y)
       ctx.rotate(p.angle)
       ctx.fillStyle = '#262624'
       ctx.beginPath()
       ctx.ellipse(0, 0, 5, 6.5, 0, 0, Math.PI * 2)
       ctx.fill()
+      // hood, pointed toward the facing direction
       ctx.fillStyle = '#121312'
       ctx.beginPath()
       ctx.moveTo(4.5, 0)

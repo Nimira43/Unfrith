@@ -1,3 +1,15 @@
+// Level 1 — The City Maze generator.
+//
+// The city is a lattice of streets (3 tiles wide) around building blocks.
+// Every street segment between two intersections is one "edge":
+//   open      — always passable
+//   barricade — never passable
+//   gate      — a shifting wall, closed in some of the three phases
+//
+// The layout is validated so that:
+//   • in EVERY phase, a route exists from the start to the exit, and
+//   • with every gate closed, NO route exists — so the shifts always matter.
+
 import { createRandom } from '../core/random.js'
 import { createTilemap } from './tilemap.js'
 import { T } from './tiles.js'
@@ -8,11 +20,12 @@ export const PHASES = 3
 const W = 160
 const H = 100
 const STREET = 3
-const COL_BLOCKS = 11
-const ROW_BLOCKS = 7
+const COL_BLOCKS = 11 // → 12 street columns
+const ROW_BLOCKS = 7 // → 8 street rows
 const GUARDS = 10
 const RUBBLE = 16
 
+// Rooftop posters: the regime's propaganda, painted large for the patrol airships.
 const POSTERS = [
   { style: 'red', emblem: null, lines: ['OBEY'] },
   { style: 'red', emblem: null, lines: ['WORK'] },
@@ -56,10 +69,11 @@ const POSTERS = [
 export function generateCity(seed) {
   const rng = createRandom(seed)
 
+  // ---------- Street and block bands ----------
   const colWidths = bandWidths(rng, W - 4, COL_BLOCKS, 9, 13)
   const rowWidths = bandWidths(rng, H - 4, ROW_BLOCKS, 8, 12)
-  const sx = []
-  const bx = []
+  const sx = [] // street column start x (12)
+  const bx = [] // block start x (11)
   const sy = []
   const by = []
   let p = 2
@@ -84,7 +98,8 @@ export function generateCity(seed) {
   const nodeId = (i, j) => j * NX + i
   const nodeOf = (id) => ({ i: id % NX, j: Math.floor(id / NX) })
 
-  const edges = []
+  // ---------- Edges ----------
+  const edges = [] // { a, b, dir: 'h'|'v', i, j, type, closedIn }
   for (let j = 0; j < NY; j++) {
     for (let i = 0; i < NX; i++) {
       if (i < NX - 1)
@@ -103,6 +118,7 @@ export function generateCity(seed) {
   const exitRow = rng.int(Math.floor(NY / 2), NY - 1)
   const exit = nodeId(NX - 1, exitRow)
 
+  // ---------- Maze: spanning tree + a few loops ----------
   const inTree = new Set()
   {
     const seen = new Set([start])
@@ -125,6 +141,7 @@ export function generateCity(seed) {
     e.base = inTree.has(k) || rng.chance(0.18) ? 'open' : 'barricade'
   })
 
+  // ---------- Gates, validated ----------
   const openKs = edges.map((e, k) => k).filter((k) => edges[k].base === 'open')
   const wallKs = edges
     .map((e, k) => k)
@@ -143,7 +160,7 @@ export function generateCity(seed) {
     for (const k of rng.shuffle([...wallKs]).slice(0, reopenCount))
       makeGate(edges[k])
 
-    const strict = attempt < 2800
+    const strict = attempt < 2800 // relax the "all closed" rule only if we must
     const okPhases = [0, 1, 2].every((ph) => reachable(ph))
     const okClosed = !strict || !reachable(-1)
     accepted = okPhases && okClosed
@@ -156,6 +173,7 @@ export function generateCity(seed) {
     e.closedIn = phases.slice(0, rng.chance(0.5) ? 1 : 2)
   }
 
+  // phase −1 = every gate closed; phase 'union' = every gate open
   function passable(e, phase) {
     if (e.type === 'open') return true
     if (e.type === 'barricade') return false
@@ -187,6 +205,7 @@ export function generateCity(seed) {
     return bfs(phase)[exit] >= 0
   }
 
+  // ---------- Paint the tile map ----------
   const map = createTilemap(W, H)
   for (let y = 0; y < H; y++) {
     for (let x = 0; x < W; x++) {
@@ -209,6 +228,8 @@ export function generateCity(seed) {
           map.set(x, y, ring ? T.PAVEMENT : T.BUILDING)
         }
       }
+      // L-shaped buildings: cut one corner out as a yard (never as far as the
+      // middle of an edge, so a yard can never become a way round a barrier)
       const ix = x0 + 1
       const iy = y0 + 1
       const iw = w - 2
@@ -220,7 +241,7 @@ export function generateCity(seed) {
       if (maxCw >= 3 && maxCh >= 3 && rng.chance(0.45)) {
         const cw = rng.int(3, maxCw)
         const ch = rng.int(3, maxCh)
-        const corner = rng.int(0, 3)
+        const corner = rng.int(0, 3) // 0 top-left, 1 top-right, 2 bottom-left, 3 bottom-right
         const cx = corner % 2 === 0 ? ix : ix + iw - cw
         const cy = corner < 2 ? iy : iy + ih - ch
         for (let y = cy; y < cy + ch; y++) {
@@ -251,6 +272,7 @@ export function generateCity(seed) {
       if (rng.chance(0.5)) roof.poster = rng.pick(POSTERS)
       roofs.push(roof)
 
+      // Doorways: recesses in a straight stretch of building wall, used for hiding
       placeDoorways(x0, y0, w, h, rng.int(2, 4))
     }
   }
@@ -262,6 +284,7 @@ export function generateCity(seed) {
     for (let y = y0 + 1; y < y0 + h - 1; y++) {
       for (let x = x0 + 1; x < x0 + w - 1; x++) {
         if (!isB(x, y)) continue
+        // open on exactly one side, with solid wall either side and behind
         if (isP(x, y - 1) && isB(x, y + 1) && isB(x - 1, y) && isB(x + 1, y))
           spots.push([x, y])
         else if (
@@ -307,9 +330,11 @@ export function generateCity(seed) {
     }
   }
 
+  // Barriers across each non-open segment (street + the pavements either side)
   for (const e of edges) {
     if (e.type === 'open') continue
     const tilesOf = barrierTiles(e)
+    // No doorway may sit beside a barrier, or a row of them becomes a way round it
     for (const [x, y] of tilesOf) {
       for (let oy = -1; oy <= 1; oy++) {
         for (let ox = -1; ox <= 1; ox++) {
@@ -341,11 +366,13 @@ export function generateCity(seed) {
     return out
   }
 
+  // The city gate (exit) in the east wall
   for (let y = sy[exitRow]; y < sy[exitRow] + STREET; y++) {
     map.set(W - 2, y, T.EXIT)
     map.set(W - 1, y, T.EXIT)
   }
 
+  // ---------- Places of interest ----------
   const centre = (id) => {
     const { i, j } = nodeOf(id)
     return { tx: sx[i] + 1, ty: sy[j] + 1 }
@@ -356,6 +383,7 @@ export function generateCity(seed) {
   const degree = (id) =>
     adj[id].filter((k) => edges[k].type !== 'barricade').length
 
+  // Evidence: far from the start, preferring dead ends, spread apart
   const evidenceNodes = []
   const candidates = [...Array(NX * NY).keys()]
     .filter((id) => id !== start && id !== exit && union[id] >= maxDist * 0.35)
@@ -374,6 +402,7 @@ export function generateCity(seed) {
     if (!evidenceNodes.includes(id)) evidenceNodes.push(id)
   }
 
+  // Checkpoints: the start, then roughly one third and two thirds of the way across
   const used = new Set([...evidenceNodes, exit])
   const nearestTo = (target) => {
     let best = null
@@ -395,6 +424,7 @@ export function generateCity(seed) {
     nearestTo(maxDist * 0.7),
   ]
 
+  // Rubble piles (stones) along open street segments
   const rubble = []
   const walkable = edges.filter((e) => e.type === 'open')
   for (let r = 0; r < RUBBLE; r++) {
@@ -416,6 +446,7 @@ export function generateCity(seed) {
     }
   }
 
+  // Guards: patrol loops through the union graph, away from the start
   const guards = []
   const spawnable = [...Array(NX * NY).keys()].filter(
     (id) => union[id] >= 4 && id !== exit,
@@ -437,6 +468,7 @@ export function generateCity(seed) {
     guards.push({ route: route.map(centre) })
   }
 
+  // Decoration: sodium lamps at some intersection corners, loudspeakers at some junctions
   const lamps = []
   for (let j = 0; j < NY; j++) {
     for (let i = 0; i < NX; i++) {
@@ -473,6 +505,7 @@ function other(e, n) {
   return e.a === n ? e.b : e.a
 }
 
+// Random widths in [min, max] that add up exactly to (total − streets).
 function bandWidths(rng, total, count, min, max) {
   const target = total - STREET * (count + 1)
   const widths = Array.from({ length: count }, () => rng.int(min, max))
@@ -491,6 +524,8 @@ function bandWidths(rng, total, count, min, max) {
   return widths
 }
 
+// Keep trying seeds until the layout passes the strict rule
+// (every phase solvable AND no route with every gate closed). ~98% pass first time.
 export function generateValidCity(seed) {
   for (let k = 0; k < 50; k++) {
     const level = generateCity((seed + k * 104729) >>> 0)
@@ -499,6 +534,7 @@ export function generateValidCity(seed) {
   return generateCity(seed)
 }
 
+// Belt and braces: confirm the rules on the actual tiles, not just the street graph.
 function checkTiles(level) {
   const m = level.map
   const sx = level.start.tx

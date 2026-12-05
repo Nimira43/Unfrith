@@ -1,5 +1,9 @@
+// Keyboard and mouse input.
+// Mouse positions are converted from screen pixels to canvas pixels,
+// correcting for the frame's CSS scale.
+
 const down = new Set()
-const pressed = new Set() 
+const pressed = new Set() // keys pressed since the last endFrame()
 const mouse = { x: 0, y: 0, clicked: false, inside: false }
 
 let canvasEl = null

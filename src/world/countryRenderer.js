@@ -1,3 +1,5 @@
+// Draws the countryside (static layer, pre-rendered once), plus the rain.
+
 import { TILE } from '../core/display.js'
 import { palette } from '../core/palette.js'
 import { createRandom } from '../core/random.js'
@@ -40,6 +42,7 @@ export function createCountryRenderer(level) {
 
   const isRoadish = (t) => t === T.ROAD || t === T.BRIDGE
 
+  // ---------- Ground ----------
   for (let ty = 0; ty < map.h; ty++) {
     for (let tx = 0; tx < map.w; tx++) {
       const t = map.get(tx, ty)
@@ -51,6 +54,7 @@ export function createCountryRenderer(level) {
         case T.EXIT:
         case T.PROP:
         case T.BUILDING:
+          // ploughed field: faint furrows
           g.fillStyle =
             (Math.floor(tx / 9) + Math.floor(ty / 7)) % 2 ? C.field : C.field2
           g.fillRect(x, y, TILE, TILE)
@@ -73,6 +77,7 @@ export function createCountryRenderer(level) {
           g.fillStyle = C.c900
           for (let k = 0; k < 3; k++)
             g.fillRect(x + rng.int(0, 15), y + rng.int(0, 15), 1, 1)
+          // verges where the road meets grass
           g.fillStyle = C.mud
           if (!isRoadish(map.get(tx, ty - 1))) g.fillRect(x, y, TILE, 2)
           if (!isRoadish(map.get(tx, ty + 1)))
@@ -93,7 +98,7 @@ export function createCountryRenderer(level) {
           g.fillStyle = C.c700
           g.fillRect(x, y + 7, TILE, 1)
           g.fillStyle = C.c300
-          if (!isRoadish(map.get(tx, ty - 1))) g.fillRect(x, y, TILE, 3)
+          if (!isRoadish(map.get(tx, ty - 1))) g.fillRect(x, y, TILE, 3) // parapets
           if (!isRoadish(map.get(tx, ty + 1)))
             g.fillRect(x, y + TILE - 3, TILE, 3)
           if (!isRoadish(map.get(tx - 1, ty))) g.fillRect(x, y, 3, TILE)
@@ -111,7 +116,7 @@ export function createCountryRenderer(level) {
         case T.FORD:
           g.fillStyle = C.water
           g.fillRect(x, y, TILE, TILE)
-          g.fillStyle = C.c500
+          g.fillStyle = C.c500 // stepping stones
           g.beginPath()
           g.ellipse(
             x + 5 + rng.int(0, 5),
@@ -137,6 +142,7 @@ export function createCountryRenderer(level) {
     }
   }
 
+  // ---------- Thickets (hiding places) ----------
   for (let ty = 0; ty < map.h; ty++) {
     for (let tx = 0; tx < map.w; tx++) {
       if (map.get(tx, ty) !== T.DOORWAY) continue
@@ -160,6 +166,7 @@ export function createCountryRenderer(level) {
     }
   }
 
+  // ---------- Buildings ----------
   for (const b of level.buildings) {
     const x = b.x * TILE
     const y = b.y * TILE
@@ -174,19 +181,21 @@ export function createCountryRenderer(level) {
             ? C.rust
             : C.roof
     g.fillStyle = C.soot
-    g.fillRect(x + 3, y + 3, w, h)
+    g.fillRect(x + 3, y + 3, w, h) // shadow
     g.fillStyle = roof
     g.fillRect(x, y, w, h)
+    // ridge line and roof slopes
     g.fillStyle = withAlpha('#000000', 0.25)
     g.fillRect(x, y + h / 2, w, h / 2)
     g.fillStyle = C.c300
     g.globalAlpha = 0.35
     g.fillRect(x, y + h / 2 - 1, w, 2)
     g.globalAlpha = 1
+    // slates / planks
     g.fillStyle = withAlpha('#000000', 0.18)
     for (let yy = y + 4; yy < y + h; yy += 5) g.fillRect(x, yy, w, 1)
     if (b.kind === 'farm' || b.kind === 'cottage') {
-      g.fillStyle = C.brick
+      g.fillStyle = C.brick // chimney
       g.fillRect(x + w - 14, y + 4, 7, 7)
     }
   }
@@ -195,6 +204,7 @@ export function createCountryRenderer(level) {
     g.fillRect(wdw.tx * TILE + 5, wdw.ty * TILE + 6, 6, 4)
   }
 
+  // the farm door: the way to safety
   {
     const e = level.exitTiles
     g.fillStyle = C.wood
@@ -203,6 +213,7 @@ export function createCountryRenderer(level) {
     g.fillRect(e.tx * TILE + 1, (e.ty + 1) * TILE + 6, 2, 3)
   }
 
+  // the checkpoint barrier: a red and white pole beside the road
   {
     const bx = level.barrier.tx * TILE
     const by = level.barrier.ty * TILE
@@ -214,6 +225,7 @@ export function createCountryRenderer(level) {
     g.fillRect(bx - 28, by - 30, 4, 12)
   }
 
+  // the burnt-out van
   if (level.wreck) {
     const wx = level.wreck.x * TILE
     const wy = level.wreck.y * TILE
@@ -232,6 +244,7 @@ export function createCountryRenderer(level) {
     g.restore()
   }
 
+  // ---------- Tree canopies, drawn last so they overlap the ground ----------
   for (let ty = 0; ty < map.h; ty++) {
     for (let tx = 0; tx < map.w; tx++) {
       if (map.get(tx, ty) !== T.TREE) continue
@@ -255,6 +268,7 @@ export function createCountryRenderer(level) {
     }
   }
 
+  // ---------- Rain (screen space, drawn over everything) ----------
   const DROPS = 300
   const drops = Array.from({ length: DROPS }, () => ({
     x: Math.random() * 1400,

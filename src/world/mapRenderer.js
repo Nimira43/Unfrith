@@ -1,3 +1,6 @@
+// Draws the city. Static parts are pre-rendered once into an offscreen canvas;
+// gates, lamps and the exit are drawn every frame on top.
+
 import { TILE } from '../core/display.js'
 import { palette, fonts } from '../core/palette.js'
 import { createRandom } from '../core/random.js'
@@ -36,6 +39,7 @@ export function createMapRenderer(level) {
     ],
   }
 
+  // ---------- Ground tiles ----------
   for (let ty = 0; ty < map.h; ty++) {
     for (let tx = 0; tx < map.w; tx++) {
       const t = map.get(tx, ty)
@@ -65,6 +69,7 @@ export function createMapRenderer(level) {
             g.globalAlpha = 1
           }
           if (t === T.GATE) {
+            // floor rails the shutter runs along
             g.fillStyle = C.c900
             g.fillRect(x, y + 7, TILE, 2)
             g.fillRect(x + 7, y, 2, TILE)
@@ -74,7 +79,7 @@ export function createMapRenderer(level) {
           g.fillStyle = C.pave
           g.fillRect(x, y, TILE, TILE)
           g.fillStyle = C.c900
-          g.fillRect(x, y + TILE - 1, TILE, 1)
+          g.fillRect(x, y + TILE - 1, TILE, 1) // slab joints
           g.fillRect(x + TILE - 1, y, 1, TILE)
           speckle(x, y, C.kerb, 2)
           break
@@ -86,14 +91,15 @@ export function createMapRenderer(level) {
           break
         case T.DOORWAY:
           g.fillStyle = C.pave
-          g.fillRect(x, y, TILE, TILE) 
+          g.fillRect(x, y, TILE, TILE) // the recess itself is drawn after the roofs
           break
         default:
-          break 
+          break // buildings are painted as whole roofs below
       }
     }
   }
 
+  // ---------- Roofs (any shape: rectangles and L-shapes) ----------
   const isRoof = (tx, ty) => map.get(tx, ty) === T.BUILDING
 
   for (const r of level.roofs) {
@@ -101,6 +107,7 @@ export function createMapRenderer(level) {
     for (const rc of r.rects)
       g.fillRect(rc.x * TILE, rc.y * TILE, rc.w * TILE, rc.h * TILE)
 
+    // parapet: light on top/left edges, shadow on bottom/right, worked out per tile
     const b = r.bounds
     for (let ty = b.y; ty < b.y + b.h; ty++) {
       for (let tx = b.x; tx < b.x + b.w; tx++) {
@@ -116,6 +123,7 @@ export function createMapRenderer(level) {
       }
     }
 
+    // rooftop clutter, kept clear of the poster
     const posterBox = r.poster ? posterRect(r.main) : null
     for (const rc of r.rects) {
       const x = rc.x * TILE
@@ -138,6 +146,7 @@ export function createMapRenderer(level) {
       }
     }
 
+    // yards behind L-shaped buildings: bins and crates
     if (r.yard) {
       const yx = r.yard.x * TILE
       const yy = r.yard.y * TILE
@@ -154,7 +163,7 @@ export function createMapRenderer(level) {
           g.arc(bx2 + 5, by2 + 5, 3, 0, Math.PI * 2)
           g.fill()
         } else {
-          g.fillStyle = C.c700 
+          g.fillStyle = C.c700 // grey crate, so nothing on the ground reads as a red cap
           g.fillRect(bx2, by2, 11, 11)
           g.fillStyle = C.c900
           g.fillRect(bx2, by2 + 5, 11, 1)
@@ -166,6 +175,7 @@ export function createMapRenderer(level) {
     if (posterBox) drawPoster(posterBox, r.poster)
   }
 
+  // ---------- Doorways (drawn after the roofs so they read as recesses) ----------
   for (let ty = 0; ty < map.h; ty++) {
     for (let tx = 0; tx < map.w; tx++) {
       if (map.get(tx, ty) !== T.DOORWAY) continue
@@ -179,13 +189,16 @@ export function createMapRenderer(level) {
             : map.get(tx - 1, ty) === T.PAVEMENT
               ? 'w'
               : 'e'
+      // dark recess
       g.fillStyle = C.soot
       g.fillRect(x, y, TILE, TILE)
+      // door frame on the three wall sides
       g.fillStyle = C.c500
       if (open !== 'n') g.fillRect(x, y, TILE, 2)
       if (open !== 's') g.fillRect(x, y + TILE - 2, TILE, 2)
       if (open !== 'w') g.fillRect(x, y, 2, TILE)
       if (open !== 'e') g.fillRect(x + TILE - 2, y, 2, TILE)
+      // worn step at the threshold
       g.fillStyle = C.c300
       g.globalAlpha = 0.5
       if (open === 'n') g.fillRect(x + 3, y, TILE - 6, 2)
@@ -196,6 +209,7 @@ export function createMapRenderer(level) {
     }
   }
 
+  // ---------- Lamp posts and loudspeakers (static parts) ----------
   for (const l of level.lamps) {
     g.fillStyle = C.c300
     g.fillRect(l.tx * TILE + 6, l.ty * TILE + 6, 4, 4)
@@ -222,6 +236,7 @@ export function createMapRenderer(level) {
       g.fillStyle = C.c700
       g.fillRect(ix + 8, iy, 2, 8)
     } else {
+      // chimney stack: kept grey so it is never mistaken for a red CAP cap
       g.fillStyle = C.c500
       g.fillRect(ix, iy, 8, 12)
       g.fillStyle = C.soot
@@ -229,7 +244,9 @@ export function createMapRenderer(level) {
     }
   }
 
+  // The poster sits in the largest part of the roof, with a margin.
   function posterRect(rc) {
+    // 18 px margin keeps the poster clear of doorways cut into the roof edge
     const x = rc.x * TILE + 18
     const y = rc.y * TILE + 18
     const w = rc.w * TILE - 36
@@ -251,7 +268,8 @@ export function createMapRenderer(level) {
     const ink = red ? C.paper : C.soot
 
     g.save()
-    g.globalAlpha = 0.86 
+    g.globalAlpha = 0.86 // sun- and rain-worn
+    // pasted sheet with a soot border
     g.fillStyle = C.soot
     g.fillRect(x - 2, y - 2, w + 4, h + 4)
     g.fillStyle = bg
@@ -270,6 +288,7 @@ export function createMapRenderer(level) {
       top = y + hh
     }
 
+    // emblem on the left, if any
     let textX = x
     let textW = w
     if (poster.emblem) {
@@ -281,6 +300,7 @@ export function createMapRenderer(level) {
       textW = w - size - 14
     }
 
+    // slogan lines
     const lines = poster.lines
     const areaH = y + h - top
     const longest = Math.max(...lines.map((l) => l.length))
@@ -300,6 +320,7 @@ export function createMapRenderer(level) {
       g.fillText(l, textX + textW / 2, firstY + k * lineH + size * 0.04),
     )
 
+    // weathering: a torn corner and a few rain streaks
     g.fillStyle = C.roofs[0]
     g.beginPath()
     g.moveTo(x + w + 2, y - 2)
@@ -331,6 +352,7 @@ export function createMapRenderer(level) {
     }
   }
 
+  // Emblems: the Supreme Father (a faceless head before a sunburst), the HIA eye, the CAP shield
   function drawEmblem(kind, cx, cy, size, onRed) {
     const r = size / 2
     const dark = onRed ? C.soot : C.soot
@@ -348,10 +370,10 @@ export function createMapRenderer(level) {
       }
       g.fillStyle = dark
       g.beginPath()
-      g.arc(cx, cy - r * 0.18, r * 0.3, 0, Math.PI * 2) 
+      g.arc(cx, cy - r * 0.18, r * 0.3, 0, Math.PI * 2) // head, no face
       g.fill()
       g.beginPath()
-      g.ellipse(cx, cy + r * 0.62, r * 0.55, r * 0.38, 0, Math.PI, 0) 
+      g.ellipse(cx, cy + r * 0.62, r * 0.55, r * 0.38, 0, Math.PI, 0) // shoulders
       g.fill()
     } else if (kind === 'eye') {
       g.fillStyle = light
@@ -426,6 +448,7 @@ export function createMapRenderer(level) {
     g.fillRect(x, y + TILE - 2, TILE, 2)
   }
 
+  // ---------- Per-frame drawing ----------
   return {
     drawBase(ctx, cam) {
       ctx.drawImage(
@@ -442,6 +465,7 @@ export function createMapRenderer(level) {
     },
 
     drawDynamic(ctx, cam, time) {
+      // Gates
       for (const gate of map.gates) {
         const flash = gate.warning && Math.floor(time * 8) % 2 === 0
         if (!gate.closed && !gate.warning) continue
@@ -464,6 +488,7 @@ export function createMapRenderer(level) {
               ctx.strokeRect(x + 1, y + 1, TILE - 2, TILE - 2)
             }
           } else if (flash) {
+            // about to close: a red ghost of the shutter
             ctx.globalAlpha = 0.45
             ctx.fillStyle = C.red
             ctx.fillRect(x, y, TILE, TILE)
@@ -472,6 +497,7 @@ export function createMapRenderer(level) {
         }
       }
 
+      // Exit: light spilling through the city gate
       const ex = level.exitTiles.tx * TILE - cam.x
       const ey = level.exitTiles.ty * TILE - cam.y
       const eh = level.exitTiles.h * TILE

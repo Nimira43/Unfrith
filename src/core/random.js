@@ -1,3 +1,5 @@
+// Seeded random numbers, so a layout can be rebuilt exactly (e.g. after capture).
+
 export function createRandom(seed) {
   let s = seed >>> 0
   const next = () => {

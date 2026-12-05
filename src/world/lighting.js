@@ -1,3 +1,8 @@
+// The lighting layer: darkness over the scene, with lights cut out of it.
+// Shared by every dark level (the tunnels now; the storm, the base and the sea later).
+//
+// light: { x, y, radius, strength (0–1), colour?: palette name, cone?: [[x, y], ...] polygon }
+
 import { palette } from '../core/palette.js'
 import { withAlpha } from './mapRenderer.js'
 
@@ -8,12 +13,14 @@ export function createLighting(w, h) {
   const g = layer.getContext('2d')
 
   return {
+    // darkness: 0 = none, 1 = pitch black
     render(ctx, cam, lights, darkness = 0.93) {
       g.globalCompositeOperation = 'source-over'
       g.clearRect(0, 0, w, h)
       g.fillStyle = `rgba(10, 12, 10, ${darkness})`
       g.fillRect(0, 0, w, h)
 
+      // cut the lights out of the darkness
       g.globalCompositeOperation = 'destination-out'
       for (const l of lights) {
         const x = l.x - cam.x
@@ -44,6 +51,7 @@ export function createLighting(w, h) {
 
       ctx.drawImage(layer, 0, 0)
 
+      // a warm glow on top for coloured lights
       ctx.save()
       ctx.globalCompositeOperation = 'lighter'
       for (const l of lights) {

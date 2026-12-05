@@ -1,3 +1,6 @@
+// A guard. One brain serves every enemy type; settings decide the variant.
+// States: patrol → suspicious → alert → search → return → patrol
+
 import { TILE } from '../core/display.js'
 import { palette } from '../core/palette.js'
 import { canSee, angleDiff, conePoints, VIEW_RANGE } from '../ai/vision.js'
@@ -12,6 +15,7 @@ export const CAP_OFFICER = {
   cap: 'regime-red',
 }
 
+// Plain-clothes HIA agent: no torch and no uniform, a wide but short view, quiet on their feet.
 export const HIA_AGENT = {
   name: 'HIA agent',
   speeds: { patrol: 32, suspicious: 46, alert: 80, search: 44, return: 40 },
@@ -21,7 +25,7 @@ export const HIA_AGENT = {
   half: 0.85,
 }
 
-const TURN_RATE = 6
+const TURN_RATE = 6 // radians per second
 const REPATH_ALERT = 0.35
 const LOOK_TIME = 3
 const SEARCH_TIME = 7
@@ -62,11 +66,14 @@ export function createGuard(def, kind = CAP_OFFICER) {
       g.lastSeen = null
     },
 
+    // world: { map, player, noises, onAlert(guard), onSuspicious(guard) }
     update(dt, world) {
       const { map, player } = world
       const dist = Math.hypot(player.x - g.x, player.y - g.y)
 
+      // ---------- Perception ----------
       const hiddenFromMe = player.hidden && !(g.state === 'alert' && dist < 28)
+      // light level stretches or shrinks sight; forest around the target shrinks it
       const viewMul = world.viewMul ?? 1
       const cover = world.coverAt ? world.coverAt(player.x, player.y) : 1
       const baseRange = kind.range ?? VIEW_RANGE
@@ -75,6 +82,7 @@ export function createGuard(def, kind = CAP_OFFICER) {
       g.sees =
         !hiddenFromMe && canSee(map, g, player.x, player.y, range, kind.half)
 
+      // a lightning flash shows you to anyone nearby with a clear line, whichever way they face
       if (world.flashId && world.flashId !== g._flashId) {
         g._flashId = world.flashId
         if (
@@ -98,6 +106,7 @@ export function createGuard(def, kind = CAP_OFFICER) {
       }
 
       if (g.sees) {
+        // slower far away, faster close up: roughly 1 s at mid range, 2.5 s at the edge
         const rate =
           g.state === 'search'
             ? 2.2
@@ -111,6 +120,7 @@ export function createGuard(def, kind = CAP_OFFICER) {
           g.suspicion = Math.max(0, g.suspicion - 0.2 * dt)
       }
 
+      // ---------- Hearing ----------
       if (g.state !== 'alert') {
         for (const n of world.noises) {
           if (Math.hypot(n.x - g.x, n.y - g.y) <= n.radius) {
@@ -126,6 +136,7 @@ export function createGuard(def, kind = CAP_OFFICER) {
         world.onAlert(g)
       }
 
+      // ---------- Behaviour ----------
       g.staring = false
       switch (g.state) {
         case 'patrol':
@@ -151,6 +162,7 @@ export function createGuard(def, kind = CAP_OFFICER) {
             } else {
               g.path = pathTo(map, tileCentre(wp.tx), tileCentre(wp.ty))
               if (!g.path.length) {
+                // blocked by a closed gate: wait, then try the next waypoint
                 g.routeIndex = (g.routeIndex + 1) % route.length
                 g.wait = 1.5
                 g.lookBase = g.angle
@@ -162,6 +174,7 @@ export function createGuard(def, kind = CAP_OFFICER) {
 
         case 'suspicious':
           if (g.sees) {
+            // stop and stare while suspicion builds
             g.staring = true
             g.target = { ...g.lastSeen }
             g.path = []
@@ -268,6 +281,7 @@ export function createGuard(def, kind = CAP_OFFICER) {
       g.suspicion = Math.min(g.suspicion, 0.2)
     },
 
+    // ---------- Drawing ----------
     drawCone(ctx, cam, map) {
       const pts = conePoints(map, g, g.viewRange ?? VIEW_RANGE, 18, kind.half)
       const colour =
@@ -297,10 +311,12 @@ export function createGuard(def, kind = CAP_OFFICER) {
       ctx.save()
       ctx.translate(x, y)
       ctx.rotate(g.angle)
+      // shoulders
       ctx.fillStyle = palette.get(kind.body)
       ctx.beginPath()
       ctx.ellipse(0, 0, 4.5, 7, 0, 0, Math.PI * 2)
       ctx.fill()
+      // cap with peak toward the facing direction
       ctx.fillStyle = palette.get(kind.cap)
       ctx.beginPath()
       ctx.arc(0, 0, 3.6, 0, Math.PI * 2)
@@ -309,6 +325,7 @@ export function createGuard(def, kind = CAP_OFFICER) {
       ctx.fillRect(2.5, -2.5, 2.5, 5)
       ctx.restore()
 
+      // state marker
       if (
         g.state === 'suspicious' ||
         g.state === 'search' ||
@@ -323,6 +340,7 @@ export function createGuard(def, kind = CAP_OFFICER) {
         const bob = Math.sin(time * 6) * 1.5
         ctx.fillText(g.state === 'alert' ? '!' : '?', x, y - 11 + bob)
       }
+      // suspicion meter while it builds
       if (g.state !== 'alert' && g.suspicion > 0.02) {
         ctx.strokeStyle = palette.get('resistance-amber')
         ctx.lineWidth = 2
@@ -349,7 +367,7 @@ export function createGuard(def, kind = CAP_OFFICER) {
     if (!g.path.length) return
     const next = g.path[0]
     if (map.isSolid(next.tx, next.ty)) {
-      g.path = [] 
+      g.path = [] // a gate closed in the way
       return
     }
     const nx = tileCentre(next.tx)

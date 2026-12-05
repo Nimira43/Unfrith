@@ -1,3 +1,5 @@
+// A* on the tile grid (4 directions). Respects gates in their current state.
+
 export function findPath(map, sx, sy, gx, gy, maxNodes = 6000) {
   if (map.isSolid(gx, gy)) return null
   const w = map.w
@@ -57,6 +59,7 @@ const DIRS = [
   [0, -1],
 ]
 
+// Minimal binary heap keyed by priority.
 class Heap {
   constructor() {
     this.items = []

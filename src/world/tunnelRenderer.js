@@ -1,3 +1,5 @@
+// Draws the Safe Passage tunnels and the resistance base (static layer, pre-rendered once).
+
 import { TILE } from '../core/display.js'
 import { palette, fonts } from '../core/palette.js'
 import { createRandom } from '../core/random.js'
@@ -37,12 +39,14 @@ export function createTunnelRenderer(level) {
   const floorish = (t) =>
     t === T.ROAD || t === T.PROP || t === T.EXIT || t === T.DOORWAY
 
+  // ---------- Tiles ----------
   for (let ty = 0; ty < map.h; ty++) {
     for (let tx = 0; tx < map.w; tx++) {
       const t = map.get(tx, ty)
       const x = tx * TILE
       const y = ty * TILE
       if (t === T.CITY_WALL) {
+        // only draw brick where a wall faces a floor; deep rock is plain dark
         const faces = [
           [1, 0],
           [-1, 0],
@@ -55,6 +59,7 @@ export function createTunnelRenderer(level) {
           g.fillRect(x, y, TILE, TILE)
         }
       } else if (inBase(tx, ty) || t === T.PROP) {
+        // boards
         g.fillStyle = C.baseFloor
         g.fillRect(x, y, TILE, TILE)
         g.fillStyle = C.c900
@@ -85,6 +90,7 @@ export function createTunnelRenderer(level) {
     }
   }
 
+  // ---------- Alcoves ----------
   for (let ty = 0; ty < map.h; ty++) {
     for (let tx = 0; tx < map.w; tx++) {
       if (map.get(tx, ty) !== T.DOORWAY) continue
@@ -107,8 +113,10 @@ export function createTunnelRenderer(level) {
     }
   }
 
+  // ---------- Decor on the walls ----------
   const { chalkWall, arch, deadDrop, grate } = level.decor
 
+  // Ruth's equations in chalk
   g.save()
   g.fillStyle = C.paperDim
   g.globalAlpha = 0.75
@@ -123,6 +131,7 @@ export function createTunnelRenderer(level) {
   }
   g.restore()
 
+  // the Doc's Roman arch
   {
     const x = arch.x * TILE
     const y = arch.y * TILE
@@ -135,6 +144,7 @@ export function createTunnelRenderer(level) {
     g.fillRect(x + 6, y + 6, 4, h - 12)
   }
 
+  // the dead drop: one brick sitting slightly proud of the rest
   {
     const x = deadDrop.tx * TILE
     const y = deadDrop.ty * TILE
@@ -144,6 +154,7 @@ export function createTunnelRenderer(level) {
     g.fillRect(x + 9, y + 10, 7, 1)
   }
 
+  // the drain grate we came in through (upright on the west wall, flat on the south)
   {
     const x = grate.tx * TILE
     const y = grate.ty * TILE
@@ -161,6 +172,7 @@ export function createTunnelRenderer(level) {
     }
   }
 
+  // the door out: weathered wood
   {
     const e = level.exitTiles
     const x = e.tx * TILE
@@ -175,6 +187,7 @@ export function createTunnelRenderer(level) {
     g.fillRect(x + 3, y + (e.h * TILE) / 2, 2, 3)
   }
 
+  // ---------- Furniture ----------
   for (const p of level.props) drawProp(p)
 
   function drawProp(p) {
@@ -260,7 +273,7 @@ export function createTunnelRenderer(level) {
         for (let k = 0; k < 5; k++) g.fillRect(x + 6, y + 8 + k * 9, w - 12, 3)
         g.fillStyle = C.amber
         g.fillRect(x + w - 12, y + 6, 4, 4)
-        g.strokeStyle = C.soot 
+        g.strokeStyle = C.soot // cables
         g.lineWidth = 2
         g.beginPath()
         g.moveTo(x, y + 20)
@@ -271,7 +284,7 @@ export function createTunnelRenderer(level) {
         g.fillStyle = C.wood
         g.fillRect(x, y, w, h)
         for (let k = 0; k < p.w * 3; k++) {
-          g.fillStyle = k % 4 === 0 ? C.red : C.c300
+          g.fillStyle = k % 4 === 0 ? C.red : C.c300 // tins
           g.fillRect(x + 2 + k * 5, y + 4, 4, 7)
         }
         break
@@ -291,7 +304,7 @@ export function createTunnelRenderer(level) {
       g.fillRect(x + off + 8, y + row * 4, 1, 3)
     }
     if (rng.chance(0.15)) {
-      g.fillStyle = C.water
+      g.fillStyle = C.water // damp streak
       g.globalAlpha = 0.5
       g.fillRect(x + rng.int(2, 12), y, 2, TILE)
       g.globalAlpha = 1

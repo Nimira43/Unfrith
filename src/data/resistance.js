@@ -1,3 +1,14 @@
+// The eight members of the resistance: the informant pool.
+// Each has harmless quirks (always shown) and real tells (shown only if they are the informant).
+// Everyone speaks three lines: greet, quirk, then either harmless chat or, for the informant, their tell,
+// so nobody stands out by talking longer.
+// Safe Passage II: back (welcome back), quirk, then chat2 or tell2. The newcomer's first words are their plea.
+//
+// Tell kinds:
+//   dialogue — an extra line when you talk to them
+//   deadDrop — seen walking to the dead drop and back (a visible event)
+//   board    — seen standing at the evidence board when you are away from it
+
 export const MEMBERS = {
   theo: {
     id: 'theo',
